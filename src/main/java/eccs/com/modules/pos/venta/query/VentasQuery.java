@@ -44,7 +44,7 @@ public interface VentasQuery extends JpaRepository<CortesEntity, Long> {
         @Param("id_empleado") Integer id_empleado
     );
 
-    @Query(value = "select id, descripcion " +
+    @Query(value = "select id, descripcion, id_eccs_plataforma as id_pedido " +
                    "from public.eccs_tipo_pedido " +
                    "where id_eccs_sucursal = :id_eccs_sucursal " +
                    "and id_eccs_plataforma in (1,2,3,4) " +
