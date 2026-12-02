@@ -23,7 +23,10 @@ public class PreventaServiceImpl implements PreventaService {
         ResponseDto<Object> response = new ResponseDto<>();
         try {
             Object result = jsonParserMiddleware.parseFunction(
-                preventaQuery.getPreciosPizzas(request.getId_sucursal())
+                preventaQuery.getPreciosPizzas(
+                    request.getId_sucursal(),
+                    request.getId_tipo_pedido()
+                )
             );
             response.setSuccess(true);
             response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
