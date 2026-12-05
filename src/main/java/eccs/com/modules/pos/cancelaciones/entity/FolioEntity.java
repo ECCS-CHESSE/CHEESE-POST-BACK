@@ -1,4 +1,4 @@
-package eccs.com.modules.controlventas.cancelaciones.entity;
+package eccs.com.modules.pos.cancelaciones.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
