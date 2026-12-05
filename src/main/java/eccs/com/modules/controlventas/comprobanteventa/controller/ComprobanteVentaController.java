@@ -27,8 +27,8 @@ public class ComprobanteVentaController {
 
     @PostMapping("/venta/data/{IdSucursal}/{IdComprobante}")
     public ResponseEntity<ResponseDto<Object>> getData(
-        @PathVariable Integer IdSucursal, 
-        @PathVariable Integer IdComprobante) {
+        @PathVariable("IdSucursal") Integer IdSucursal,
+        @PathVariable("IdComprobante") Integer IdComprobante) {
         return ResponseEntity.ok(comprobanteVentaService.getData(IdSucursal, IdComprobante));
     }
   
@@ -41,8 +41,8 @@ public class ComprobanteVentaController {
   
     @PostMapping("/ventadetalle/data/{IdSucursal}/{IdComprobante}")
     public ResponseEntity<ResponseDto<Object>> getDataDetallle(
-        @PathVariable Integer IdSucursal, 
-        @PathVariable Integer IdComprobante) {
+        @PathVariable("IdSucursal") Integer IdSucursal,
+        @PathVariable("IdComprobante") Integer IdComprobante) {
         return ResponseEntity.ok(comprobanteVentaService.getDataDetalle(IdSucursal, IdComprobante));
     }
 
