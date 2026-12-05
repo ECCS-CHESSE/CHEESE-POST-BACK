@@ -6,7 +6,6 @@ import eccs.com.modules.pos.cancelaciones.dto.CancelarRequestDTO;
 import eccs.com.modules.pos.cancelaciones.dto.DataRequestDto;
 import eccs.com.modules.pos.cancelaciones.dto.FolioRequestDto;
 import eccs.com.modules.pos.cancelaciones.service.FolioService;
-import eccs.com.modules.pos.tickets.dto.TicketsRequestDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
