@@ -1,4 +1,5 @@
-package eccs.com.modules.controlventas.tickets.dto;
+package eccs.com.modules.pos.tickets.dto;
+
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -6,5 +7,5 @@ import lombok.Data;
 @Data
 public class TicketsRequestDto {
     @NotNull
-    private Integer id_sucursal;
+    private Integer id_eccs_sucursal;
 }

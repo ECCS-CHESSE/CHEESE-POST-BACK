@@ -119,12 +119,15 @@ public class ComprobanteVentaServiceImpl implements ComprobanteVentaService {
         try {
             Object result = jsonParserMiddleware.parseFunction(
                 comprobanteVentaQuery.agregarProducto(
+                    request.getId_producto(),
                     request.getId_sucursal(),
                     request.getId_venta(),
                     request.getId_empleado(),
                     request.getPrecio(),
                     request.getTamano(),
-                    request.getProducto_descripcion()
+                    request.getProducto_descripcion(), 
+                    request.getId_precio() 
+
                 )
             );
             response.setSuccess(true);

@@ -1,9 +1,9 @@
-package eccs.com.modules.controlventas.tickets.service;
+package eccs.com.modules.pos.tickets.service;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
-import eccs.com.modules.controlventas.tickets.dto.TicketsRequestDto;
-import eccs.com.modules.controlventas.tickets.query.TicketsQuery;
+import eccs.com.modules.pos.tickets.dto.TicketsRequestDto;
+import eccs.com.modules.pos.tickets.query.TicketsQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +18,7 @@ public class TicketsServiceImpl implements TicketsService {
     public ResponseDto<Object> getTickets(TicketsRequestDto request) {
         ResponseDto<Object> response = new ResponseDto<>();
         try {
-            Object result = jsonParserMiddleware.parseFunction(ticketsQuery.getTickets(request.getId_sucursal()));
+            Object result = jsonParserMiddleware.parseFunction(ticketsQuery.getTickets(request.getId_eccs_sucursal()));
             response.setSuccess(true);
             response.setTitulo("ECCS - CONTROL VENTAS - TICKETS");
             response.setMensaje("CONSULTA DE MANERA EXITOSA");

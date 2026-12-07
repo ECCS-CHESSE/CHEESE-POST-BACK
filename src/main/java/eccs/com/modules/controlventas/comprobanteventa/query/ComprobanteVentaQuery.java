@@ -45,7 +45,7 @@ public interface ComprobanteVentaQuery extends JpaRepository<ComprobanteVentaEnt
         @Param("idTipoComprobante") Integer idTipoComprobante
     );
   
-    @Query(value = "SELECT * FROM \"controlventas\".fn_get_data_comprobante_ventas_info(:idSucursal, :idComprobante )", nativeQuery = true)
+    @Query(value = "SELECT * FROM \"pos\".fn_get_data_comprobante_ventas_info(:idSucursal, :idComprobante )", nativeQuery = true)
     List<Map<String, Object>> getDataDetalle(
         @Param("idSucursal")         Integer idSucursal,
         @Param("idComprobante")         Integer idComprobante
@@ -63,14 +63,16 @@ public interface ComprobanteVentaQuery extends JpaRepository<ComprobanteVentaEnt
         @Param("idComprobante")         Integer idComprobante
     );
 
-    @Query(value = "SELECT * FROM \"controlventas\".fn_agregar_eccs_productos_pizzas_venta(:idSucursal, :idVenta, :idEmpleado, :precio, :tamano, :productoDescripcion)", nativeQuery = true)
+    @Query(value = "SELECT * FROM \"pos\".fn_agregar_eccs_productos_pizzas_venta(:id_producto, :idSucursal, :idVenta, :idEmpleado, :precio, :tamano, :productoDescripcion, :id_precio)", nativeQuery = true)
     List<Map<String, Object>> agregarProducto(
+        @Param("id_producto")          Integer id_producto,
         @Param("idSucursal")           Integer idSucursal,
         @Param("idVenta")              Integer idVenta,
         @Param("idEmpleado")           Integer idEmpleado,
         @Param("precio")               Double precio,
         @Param("tamano")               String tamano,
-        @Param("productoDescripcion")  String productoDescripcion
+        @Param("productoDescripcion")  String productoDescripcion,
+        @Param("id_precio")           Integer id_precio
     );
 
     @Query(value = "SELECT * FROM \"controlventas\".fn_cancelar_comprobante_ventas(:idSucursal, :id)", nativeQuery = true)

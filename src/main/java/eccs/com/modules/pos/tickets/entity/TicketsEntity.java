@@ -1,4 +1,4 @@
-package eccs.com.modules.controlventas.tickets.entity;
+package eccs.com.modules.pos.tickets.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
