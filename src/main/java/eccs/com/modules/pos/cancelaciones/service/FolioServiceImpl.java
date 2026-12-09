@@ -10,6 +10,8 @@ import eccs.com.modules.pos.cancelaciones.query.FolioQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import static eccs.com.modules.pos.util.AuthErrorUtil.esErrorCredenciales;
+
 @Service("controlventasCancelacionesServiceImpl")
 @RequiredArgsConstructor
 public class FolioServiceImpl implements FolioService {
@@ -51,7 +53,9 @@ public class FolioServiceImpl implements FolioService {
         } catch (Exception e) {
             response.setSuccess(false);
             response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
-            response.setMensaje("Error: " + e.getMessage());
+            response.setMensaje(esErrorCredenciales(e)
+                ? "Usuario o contraseña incorrecta"
+                : "Error: " + e.getMessage());
             response.setResponse(null);
         }
         return response;

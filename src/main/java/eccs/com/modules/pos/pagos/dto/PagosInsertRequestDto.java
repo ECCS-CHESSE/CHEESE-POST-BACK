@@ -1,4 +1,4 @@
-package eccs.com.modules.controlventas.pagos.dto;
+package eccs.com.modules.pos.pagos.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

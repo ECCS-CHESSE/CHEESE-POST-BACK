@@ -1,4 +1,4 @@
-package eccs.com.modules.controlventas.pagos.entity;
+package eccs.com.modules.pos.pagos.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

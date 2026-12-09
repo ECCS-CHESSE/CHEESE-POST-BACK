@@ -1,11 +1,14 @@
-package eccs.com.modules.controlventas.pagos.service;
+package eccs.com.modules.pos.pagos.service;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
-import eccs.com.modules.controlventas.pagos.dto.PagosInsertRequestDto;
-import eccs.com.modules.controlventas.pagos.query.PagosQuery;
+import eccs.com.modules.pos.pagos.dto.AuthNipDTO;
+import eccs.com.modules.pos.pagos.dto.PagosInsertRequestDto;
+import eccs.com.modules.pos.pagos.query.PagosQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import static eccs.com.modules.pos.util.AuthErrorUtil.esErrorCredenciales;
 
 @Service
 @RequiredArgsConstructor
@@ -13,6 +16,28 @@ public class PagosServiceImpl implements PagosService {
 
     private final PagosQuery pagosQuery;
     private final JsonParserMiddleware jsonParserMiddleware;
+
+    @Override
+    public ResponseDto<Object> authNip(AuthNipDTO request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                pagosQuery.authNip(request.getId(), request.getNip())
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
+            response.setMensaje("CONSULTA DE MANERA EXITOSA");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
+            response.setMensaje(esErrorCredenciales(e)
+                ? "Usuario o contraseña incorrecta"
+                : "Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
 
     @Override
     public ResponseDto<Object> getDataPago(Integer id_venta) {

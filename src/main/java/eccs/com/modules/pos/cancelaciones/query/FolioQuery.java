@@ -29,7 +29,4 @@ public interface FolioQuery extends JpaRepository<FolioEntity, Long> {
         @Param("id_empleado") Integer id_empleado,
         @Param("id_venta") Integer id_venta
     );
-
-    @Query(value = "SELECT * FROM \"controlventas\".fn_cancelar_venta(:folio)", nativeQuery = true)
-    List<Map<String, Object>> cancelarVenta(@Param("folio") Integer folio);
 }
