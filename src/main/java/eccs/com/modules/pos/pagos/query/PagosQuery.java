@@ -1,16 +1,20 @@
-package eccs.com.modules.controlventas.pagos.query;
+package eccs.com.modules.pos.pagos.query;
 
-import eccs.com.modules.controlventas.pagos.entity.PagosEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import eccs.com.modules.pos.pagos.entity.PagosEntity;
 
 import java.util.List;
 import java.util.Map;
 
 @Repository
 public interface PagosQuery extends JpaRepository<PagosEntity, Long> {
+
+    @Query(value = "SELECT * FROM \"pos\".fn_validar_nip(:id, :nip)", nativeQuery = true)
+    List<Map<String, Object>> authNip(@Param("id") Integer id, @Param("nip") String nip);
 
     @Query(value = "SELECT * FROM \"controlventas\".fn_get_data_pago(:id_venta)", nativeQuery = true)
     List<Map<String, Object>> getDataPago(@Param("id_venta") Integer id_venta);
