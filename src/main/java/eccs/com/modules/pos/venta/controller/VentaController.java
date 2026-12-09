@@ -2,6 +2,7 @@ package eccs.com.modules.pos.venta.controller;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.dtos.SucursalDto;
+import eccs.com.modules.pos.venta.dto.ActualizarComentarioOrdenRequestDto;
 import eccs.com.modules.pos.venta.dto.CrearVentaRequestDto;
 import eccs.com.modules.pos.venta.dto.DataVentaRequestDto;
 import eccs.com.modules.pos.venta.dto.InsertarComprobanteVentaInfoRequestDto;
@@ -39,6 +40,11 @@ public class VentaController {
         return ResponseEntity.ok(VentasService.insertarComprobanteVentaInfo(request));
     }
   
+    @PostMapping("/venta/armatupizza/comentario")
+    public ResponseEntity<ResponseDto<Object>> actualizarComentarioOrdenProduccion(@Valid @RequestBody ActualizarComentarioOrdenRequestDto request) {
+        return ResponseEntity.ok(VentasService.actualizarComentarioOrdenProduccion(request));
+    }
+
     @PostMapping("/lst/tiposventa")
     public ResponseEntity<ResponseDto<Object>> getLstTiposVenta(@Valid @RequestBody SucursalDto request) {
         return ResponseEntity.ok(VentasService.getLstTiposVenta(request));

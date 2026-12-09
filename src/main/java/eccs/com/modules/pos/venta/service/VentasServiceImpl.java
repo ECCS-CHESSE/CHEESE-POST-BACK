@@ -3,6 +3,7 @@ package eccs.com.modules.pos.venta.service;
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.dtos.SucursalDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
+import eccs.com.modules.pos.venta.dto.ActualizarComentarioOrdenRequestDto;
 import eccs.com.modules.pos.venta.dto.CrearVentaRequestDto;
 import eccs.com.modules.pos.venta.dto.DataVentaRequestDto;
 import eccs.com.modules.pos.venta.dto.InsertarComprobanteVentaInfoRequestDto;
@@ -107,6 +108,31 @@ public class VentasServiceImpl implements VentasService {
             response.setSuccess(true);
             response.setTitulo("ECCS - CONTROL VENTAS - VENTA");
             response.setMensaje("Información del comprobante de venta insertada.");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - CONTROL VENTAS - VENTA");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
+    public ResponseDto<Object> actualizarComentarioOrdenProduccion(ActualizarComentarioOrdenRequestDto request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                VentasQuery.actualizarComentarioOrdenProduccion(
+                    request.getId_sucursal(),
+                    request.getId_venta(),
+                    request.getId_pc(),
+                    request.getComentario()
+                )
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - CONTROL VENTAS - VENTA");
+            response.setMensaje("Comentario de la orden de producción actualizado.");
             response.setResponse(result);
         } catch (Exception e) {
             response.setSuccess(false);
