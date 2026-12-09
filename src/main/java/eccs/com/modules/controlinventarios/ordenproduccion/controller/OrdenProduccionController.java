@@ -85,6 +85,11 @@ public class OrdenProduccionController {
         return ResponseEntity.ok(ordenProduccionService.eliminarIngredientesDerecha(request));
     }
 
+    @PostMapping("/limpiar/lado/derecho")
+    public ResponseEntity<ResponseDto<Object>> limpiarLadoDerecho(@Valid @RequestBody eccs.com.modules.controlinventarios.ordenproduccion.dto.LimpiarLadoDerechoRequestDto request) {
+        return ResponseEntity.ok(ordenProduccionService.limpiarLadoDerecho(request));
+    }
+
     @PostMapping("/total")
     public ResponseEntity<ResponseDto<Object>> getTotalOrdenProduccion(@Valid @RequestBody TotalesOrdenRequestDto request) {
         return ResponseEntity.ok(ordenProduccionService.getTotalOrdenProduccion(request));

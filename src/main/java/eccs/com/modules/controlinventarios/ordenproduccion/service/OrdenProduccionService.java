@@ -31,4 +31,5 @@ public interface OrdenProduccionService {
     ResponseDto<Object> insertarIngrediente(InsertarIngredienteIzquierdoRequestDto request);
     ResponseDto<Object> insertarIngredienteDerecho(InsertarIngredienteDerechoRequestDto request);
     ResponseDto<Object> limpiarArmadoPizza(LimpiarArmadoPizzaRequestDto request);
+    ResponseDto<Object> limpiarLadoDerecho(eccs.com.modules.controlinventarios.ordenproduccion.dto.LimpiarLadoDerechoRequestDto request);
 }

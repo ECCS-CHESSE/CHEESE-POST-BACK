@@ -44,6 +44,14 @@ public interface VentasQuery extends JpaRepository<CortesEntity, Long> {
         @Param("id_empleado") Integer id_empleado
     );
 
+    @Query(value = "SELECT * FROM \"pos\".fn_actualizar_comentario_orden_produccion(:id_sucursal, :id_venta, :id_pc, :comentario)", nativeQuery = true)
+    List<Map<String, Object>> actualizarComentarioOrdenProduccion(
+        @Param("id_sucursal") Integer id_sucursal,
+        @Param("id_venta") Integer id_venta,
+        @Param("id_pc") Integer id_pc,
+        @Param("comentario") String comentario
+    );
+
     @Query(value = "select id, descripcion, id_eccs_plataforma as id_pedido " +
                    "from public.eccs_tipo_pedido " +
                    "where id_eccs_sucursal = :id_eccs_sucursal " +

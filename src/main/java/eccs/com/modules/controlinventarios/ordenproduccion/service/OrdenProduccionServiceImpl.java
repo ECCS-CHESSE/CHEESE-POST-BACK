@@ -287,6 +287,30 @@ public class OrdenProduccionServiceImpl implements OrdenProduccionService {
     }
 
     @Override
+    public ResponseDto<Object> limpiarLadoDerecho(eccs.com.modules.controlinventarios.ordenproduccion.dto.LimpiarLadoDerechoRequestDto request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                ordenProduccionQuery.limpiarLadoDerecho(
+                    request.getId_sucursal(),
+                    request.getId_venta(),
+                    request.getId_pc()
+                )
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - CONTROL INVENTARIOS - ORDEN PRODUCCION");
+            response.setMensaje("LADO DERECHO LIMPIADO DE MANERA EXITOSA");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - CONTROL INVENTARIOS - ORDEN PRODUCCION");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
     public ResponseDto<Object> getTotalOrdenProduccion(TotalesOrdenRequestDto request) {
         ResponseDto<Object> response = new ResponseDto<>();
         try {
