@@ -70,6 +70,9 @@ public interface OrdenProduccionQuery extends JpaRepository<OrdenProduccionEntit
     @Query(value = "SELECT * FROM \"pos\".fn_get_eliminar_ingredientes_izquierda_derecha(:idSucursal, :idVenta, :idEspecialidad, :idLado, :idPc)", nativeQuery = true)
     List<Map<String, Object>> eliminarIngredientesIzquierdaDerecha(@Param("idSucursal") Integer idSucursal, @Param("idVenta") Integer idVenta, @Param("idEspecialidad") Integer idEspecialidad, @Param("idLado") Integer idLado, @Param("idPc") Integer idPc);
 
+    @Query(value = "SELECT * FROM \"pos\".fn_limpiar_lado_derecho_orden_produccion(:idSucursal, :idVenta, :idPc)", nativeQuery = true)
+    List<Map<String, Object>> limpiarLadoDerecho(@Param("idSucursal") Integer idSucursal, @Param("idVenta") Integer idVenta, @Param("idPc") Integer idPc);
+
     @Query(value = "SELECT * FROM \"pos\".fn_get_total_orden_produccion(:idSucursal, :id_venta, :id_pc, :id_tamano )", nativeQuery = true)
     List<Map<String, Object>> getTotalOrdenProduccion(
         @Param("idSucursal")    Integer idSucursal, 
