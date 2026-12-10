@@ -2,6 +2,8 @@ package eccs.com.modules.pos.pagos.controller;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.modules.pos.pagos.dto.AuthNipDTO;
+import eccs.com.modules.pos.pagos.dto.CuponValidarRequestDto;
+import eccs.com.modules.pos.pagos.dto.PagoMontoRequestDto;
 import eccs.com.modules.pos.pagos.dto.PagosInsertRequestDto;
 import eccs.com.modules.pos.pagos.service.PagosService;
 import jakarta.validation.Valid;
@@ -29,6 +31,21 @@ public class PagosController {
     @PostMapping("/insert")
     public ResponseEntity<ResponseDto<Object>> insertPago(@Valid @RequestBody PagosInsertRequestDto request) {
         return ResponseEntity.ok(pagosService.insertPago(request));
+    }
+
+    @PostMapping("/cupon")
+    public ResponseEntity<ResponseDto<Object>> validarCupon(@Valid @RequestBody CuponValidarRequestDto request) {
+        return ResponseEntity.ok(pagosService.validarCupon(request));
+    }
+
+    @PostMapping("/efectivo")
+    public ResponseEntity<ResponseDto<Object>> pagoEfectivo(@Valid @RequestBody PagoMontoRequestDto request) {
+        return ResponseEntity.ok(pagosService.pagoEfectivo(request));
+    }
+
+    @PostMapping("/tarjeta")
+    public ResponseEntity<ResponseDto<Object>> pagoTarjeta(@Valid @RequestBody PagoMontoRequestDto request) {
+        return ResponseEntity.ok(pagosService.pagoTarjeta(request));
     }
 
 }
