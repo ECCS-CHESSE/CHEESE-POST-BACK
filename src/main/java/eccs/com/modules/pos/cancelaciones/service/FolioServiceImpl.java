@@ -66,7 +66,7 @@ public class FolioServiceImpl implements FolioService {
         ResponseDto<Object> response = new ResponseDto<>();
         try {
             Object result = jsonParserMiddleware.parseFunction(
-                folioQuery.buscardata(request.getId_eccs_sucursal())
+                folioQuery.buscardata(request.getId_eccs_sucursal(), request.getFecha_inicio(), request.getFecha_fin())
             );
             response.setSuccess(true);
             response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
