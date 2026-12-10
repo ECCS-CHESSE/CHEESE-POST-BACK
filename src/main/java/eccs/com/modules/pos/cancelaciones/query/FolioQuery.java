@@ -14,7 +14,7 @@ import java.util.Map;
 @Repository
 public interface FolioQuery extends JpaRepository<FolioEntity, Long> {
 
-    @Query(value = "SELECT * FROM \"pos\".fn_buscar_por_folio(:folio, :id_eccs_sucursal)", nativeQuery = true)
+    @Query(value = "SELECT * FROM \"pos\".fn_get_buscar_X_folio_data_cancelaciones(:id_eccs_sucursal, :folio)", nativeQuery = true)
     List<Map<String, Object>> buscarFolio(@Param("folio") Integer folio, @Param("id_eccs_sucursal") Integer id_eccs_sucursal);
     
     @Query(value = "SELECT * FROM \"pos\".fn_auth_gerente(:usuario, :pass, :id)", nativeQuery = true)
@@ -27,7 +27,7 @@ public interface FolioQuery extends JpaRepository<FolioEntity, Long> {
         @Param("fecha_fin") LocalDate fecha_fin
     );
 
-    @Query(value = "SELECT * FROM \"pos\".fn_cancelar_venta(:motivo_cancelacion, :is_producto_cancelacion_fue_elaborado, :id_empleado, :id_venta)", nativeQuery = true)
+    @Query(value = "SELECT * FROM \"pos\".fn_cancelaciones_folio_ticket(:motivo_cancelacion, :is_producto_cancelacion_fue_elaborado, :id_empleado, :id_venta)", nativeQuery = true)
     List<Map<String, Object>> cancelarVenta(
         @Param("motivo_cancelacion") String motivo_cancelacion,
         @Param("is_producto_cancelacion_fue_elaborado") boolean is_producto_cancelacion_fue_elaborado,
