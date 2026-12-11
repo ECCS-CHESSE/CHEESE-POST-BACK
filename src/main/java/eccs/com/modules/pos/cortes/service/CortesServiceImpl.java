@@ -1,10 +1,10 @@
-package eccs.com.modules.controlventas.cortes.service;
+package eccs.com.modules.pos.cortes.service;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
-import eccs.com.modules.controlventas.cortes.dto.AbrirCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.dto.CerrarCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.query.CortesQuery;
+import eccs.com.modules.pos.cortes.dto.AbrirCorteRequestDto;
+import eccs.com.modules.pos.cortes.dto.CerrarCorteRequestDto;
+import eccs.com.modules.pos.cortes.query.CortesQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,18 +1,19 @@
-package eccs.com.modules.controlventas.cortes.dto;
+package eccs.com.modules.pos.cortes.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
-public class CerrarCorteRequestDto {
+public class AbrirCorteRequestDto {
 
     @NotNull
     private Integer id_eccs_sucursal;
 
     @NotNull
     private Integer id_eccs_empleado;
-   
-    @NotNull
-    private Integer id;
 
+    @NotNull
+    private BigDecimal monto;
 }

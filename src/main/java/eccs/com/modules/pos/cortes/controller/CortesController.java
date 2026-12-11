@@ -1,9 +1,9 @@
-package eccs.com.modules.controlventas.cortes.controller;
+package eccs.com.modules.pos.cortes.controller;
 
 import eccs.com.core.dtos.ResponseDto;
-import eccs.com.modules.controlventas.cortes.dto.AbrirCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.dto.CerrarCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.service.CortesService;
+import eccs.com.modules.pos.cortes.dto.AbrirCorteRequestDto;
+import eccs.com.modules.pos.cortes.dto.CerrarCorteRequestDto;
+import eccs.com.modules.pos.cortes.service.CortesService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

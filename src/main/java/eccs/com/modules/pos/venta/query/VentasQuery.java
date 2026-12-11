@@ -1,10 +1,11 @@
 package eccs.com.modules.pos.venta.query;
 
-import eccs.com.modules.controlventas.cortes.entity.CortesEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import eccs.com.modules.pos.cortes.entity.CortesEntity;
 
 import java.util.List;
 import java.util.Map;
