@@ -8,4 +8,5 @@ public interface CortesService {
     public ResponseDto<Object> getAbrirCorte(AbrirCorteRequestDto request);
     public ResponseDto<Object> getCerrarCorte(CerrarCorteRequestDto request);
     public ResponseDto<Object> getDataCorte(int id);
+    public ResponseDto<Object> getValidarCorteAbierto(int idSucursal);
 }

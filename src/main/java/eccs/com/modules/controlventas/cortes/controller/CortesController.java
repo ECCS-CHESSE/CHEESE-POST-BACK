@@ -21,6 +21,11 @@ public class CortesController {
         return ResponseEntity.ok(cortesService.getDataCorte(id));
     }
    
+    @PostMapping("/cortes/validar/{idSucursal}")
+    public ResponseEntity<ResponseDto<Object>> validarCorteAbierto(@PathVariable int idSucursal) {
+        return ResponseEntity.ok(cortesService.getValidarCorteAbierto(idSucursal));
+    }
+
     @PostMapping("/cortes/abrir")
     public ResponseEntity<ResponseDto<Object>> abrirCorte(@Valid @RequestBody AbrirCorteRequestDto request) {
         return ResponseEntity.ok(cortesService.getAbrirCorte(request));

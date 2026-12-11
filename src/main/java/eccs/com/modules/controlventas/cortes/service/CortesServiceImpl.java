@@ -38,6 +38,26 @@ public class CortesServiceImpl implements CortesService {
     }
 
     @Override
+    public ResponseDto<Object> getValidarCorteAbierto(int idSucursal) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                cortesQuery.getValidarCorteAbierto(idSucursal)
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - CONTROL VENTAS - CORTES");
+            response.setMensaje("VALIDACIÓN DE CORTE ABIERTO");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - CONTROL VENTAS - CORTES");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
     public ResponseDto<Object> getAbrirCorte(AbrirCorteRequestDto request) {
         ResponseDto<Object> response = new ResponseDto<>();
         try {
