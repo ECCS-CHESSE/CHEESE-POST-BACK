@@ -25,7 +25,8 @@ public class PreventaServiceImpl implements PreventaService {
             Object result = jsonParserMiddleware.parseFunction(
                 preventaQuery.getPreciosPizzas(
                     request.getId_sucursal(),
-                    request.getId_tipo_pedido()
+                    request.getId_tipo_pedido(),
+                    request.getId_producto()
                 )
             );
             response.setSuccess(true);
