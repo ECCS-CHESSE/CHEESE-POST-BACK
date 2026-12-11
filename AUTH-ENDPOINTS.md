@@ -54,7 +54,6 @@ Endpoint público, no requiere token.
 ```sql
 SELECT * FROM "controlauth".fn_login(:usuario, :pass)
 ```
-
 ---
 
 ## POST `/controlvalidaciones/nip`
