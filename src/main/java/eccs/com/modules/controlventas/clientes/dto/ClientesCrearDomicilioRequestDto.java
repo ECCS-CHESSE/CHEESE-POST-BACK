@@ -11,7 +11,6 @@ public class ClientesCrearDomicilioRequestDto {
     private String tel;
     @NotNull(message = "calle es requerido")
     private String calle;
-    @NotNull(message = "cp es requerido")
     private String cp;
     @NotNull(message = "fraccionamiento es requerido")
     private String fraccionamiento;
