@@ -48,6 +48,48 @@ class FolioServiceImplTest {
     }
 
     @Test
+    void authGerente_devuelveMensajeCuandoNoSeEncuentraEmpleado() {
+        FolioQuery folioQuery = mock(FolioQuery.class);
+        FolioServiceImpl service = new FolioServiceImpl(folioQuery, mock(JsonParserMiddleware.class));
+        AuthRequestDTO request = new AuthRequestDTO();
+        request.setUsuario("usuario");
+        request.setPass("incorrecta");
+        request.setId(1);
+        SQLException sqlError = new SQLException(
+            "ERROR: no se encontro empleado revisar su configuracion. (datos)\n"
+                + "  Where: PL/pgSQL function pos.fn_auth_gerente(character varying,character varying,integer) line 30 at RAISE",
+            "P0001");
+        when(folioQuery.authGerente("usuario", "incorrecta", 1))
+            .thenThrow(new RuntimeException("JDBC exception", sqlError));
+
+        ResponseDto<Object> response = service.authGerente(request);
+
+        assertFalse(response.isSuccess());
+        assertEquals("Usuario o contraseña incorrecta", response.getMensaje());
+        assertNull(response.getResponse());
+    }
+
+    @Test
+    void authGerente_noConfundeOtrosErroresConEmpleadoNoEncontrado() {
+        FolioQuery folioQuery = mock(FolioQuery.class);
+        FolioServiceImpl service = new FolioServiceImpl(folioQuery, mock(JsonParserMiddleware.class));
+        AuthRequestDTO request = new AuthRequestDTO();
+        request.setUsuario("usuario");
+        request.setPass("pass");
+        request.setId(1);
+        SQLException sqlError = new SQLException(
+            "ERROR: no se encontro empleado revisar su configuracion.", "08006");
+        when(folioQuery.authGerente("usuario", "pass", 1))
+            .thenThrow(new RuntimeException("fallo de conexión", sqlError));
+
+        ResponseDto<Object> response = service.authGerente(request);
+
+        assertFalse(response.isSuccess());
+        assertEquals("Error: fallo de conexión", response.getMensaje());
+        assertNull(response.getResponse());
+    }
+
+    @Test
     void authGerente_conservaOtrosErroresDeBaseDeDatos() {
         FolioQuery folioQuery = mock(FolioQuery.class);
         FolioServiceImpl service = new FolioServiceImpl(folioQuery, mock(JsonParserMiddleware.class));

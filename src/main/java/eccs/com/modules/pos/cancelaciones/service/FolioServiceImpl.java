@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import static eccs.com.modules.pos.util.AuthErrorUtil.esErrorCredenciales;
+import static eccs.com.modules.pos.util.AuthErrorUtil.esErrorEmpleadoNoEncontrado;
 
 @Service("controlventasCancelacionesServiceImpl")
 @RequiredArgsConstructor
@@ -47,13 +48,13 @@ public class FolioServiceImpl implements FolioService {
                 folioQuery.authGerente(request.getUsuario(), request.getPass(), request.getId())
             );
             response.setSuccess(true);
-            response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
+            response.setTitulo("ECCS - CANCELACIONES - FOLIO");
             response.setMensaje("CONSULTA DE MANERA EXITOSA");
             response.setResponse(result);
         } catch (Exception e) {
             response.setSuccess(false);
-            response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
-            response.setMensaje(esErrorCredenciales(e)
+            response.setTitulo("ECCS - CANCELACIONES - FOLIO");
+            response.setMensaje(esErrorCredenciales(e) || esErrorEmpleadoNoEncontrado(e)
                 ? "Usuario o contraseña incorrecta"
                 : "Error: " + e.getMessage());
             response.setResponse(null);
@@ -66,15 +67,15 @@ public class FolioServiceImpl implements FolioService {
         ResponseDto<Object> response = new ResponseDto<>();
         try {
             Object result = jsonParserMiddleware.parseFunction(
-                folioQuery.buscardata(request.getId_eccs_sucursal())
+                folioQuery.buscardata(request.getId_eccs_sucursal(), request.getFecha_inicio(), request.getFecha_fin())
             );
             response.setSuccess(true);
-            response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
+            response.setTitulo("ECCS - CANCELACIONES - FOLIO");
             response.setMensaje("CONSULTA DE MANERA EXITOSA");
             response.setResponse(result);
         } catch (Exception e) {
             response.setSuccess(false);
-            response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
+            response.setTitulo("ECCS - CANCELACIONES - FOLIO");
             response.setMensaje("Error: " + e.getMessage());
             response.setResponse(null);
         }
@@ -89,12 +90,12 @@ public class FolioServiceImpl implements FolioService {
                 folioQuery.cancelarVenta(request.getMotivo_cancelacion(), request.is_producto_cancelacion_fue_elaborado(), request.getId_empleado(), request.getId_venta())
             );
             response.setSuccess(true);
-            response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
+            response.setTitulo("ECCS - CANCELACIONES - FOLIO");
             response.setMensaje("CONSULTA DE MANERA EXITOSA");
             response.setResponse(result);
         } catch (Exception e) {
             response.setSuccess(false);
-            response.setTitulo("ECCS - CONTROL INVENTARIOS - FOLIO");
+            response.setTitulo("ECCS - CANCELACIONES - FOLIO");
             response.setMensaje("Error: " + e.getMessage());
             response.setResponse(null);
         }

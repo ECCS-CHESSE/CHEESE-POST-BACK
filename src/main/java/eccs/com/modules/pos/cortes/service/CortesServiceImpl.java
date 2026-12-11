@@ -1,10 +1,10 @@
-package eccs.com.modules.controlventas.cortes.service;
+package eccs.com.modules.pos.cortes.service;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
-import eccs.com.modules.controlventas.cortes.dto.AbrirCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.dto.CerrarCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.query.CortesQuery;
+import eccs.com.modules.pos.cortes.dto.AbrirCorteRequestDto;
+import eccs.com.modules.pos.cortes.dto.CerrarCorteRequestDto;
+import eccs.com.modules.pos.cortes.query.CortesQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +27,26 @@ public class CortesServiceImpl implements CortesService {
             response.setSuccess(true);
             response.setTitulo("ECCS - CONTROL VENTAS - CORTES");
             response.setMensaje("Información del corte.");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - CONTROL VENTAS - CORTES");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
+    public ResponseDto<Object> getValidarCorteAbierto(int idSucursal) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                cortesQuery.getValidarCorteAbierto(idSucursal)
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - CONTROL VENTAS - CORTES");
+            response.setMensaje("VALIDACIÓN DE CORTE ABIERTO");
             response.setResponse(result);
         } catch (Exception e) {
             response.setSuccess(false);
