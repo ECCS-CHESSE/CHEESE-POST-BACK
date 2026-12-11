@@ -13,6 +13,10 @@ Endpoint público, no requiere token.
 }
 ```
 
+
+
+
+
 ### Respuesta exitosa
 
 ```json
