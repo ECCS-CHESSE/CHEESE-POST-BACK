@@ -17,7 +17,7 @@ public interface PreventaQuery extends JpaRepository<PreventaEntity, Long> {
     List<Map<String, Object>> getPreciosPizzas(
         @Param("idSucursal")     Integer idSucursal,
         @Param("id_tipo_pedido") Integer id_tipo_pedido,
-        @Param("id_producto") Integer id_producto,
+        @Param("id_producto") Integer id_producto
     );
 
     @Query(value = "SELECT * FROM \"pos\".fn_get_data_ingredientes_produccion_info(:idSucursal, :id_venta, :id_especialidad )", nativeQuery = true)
