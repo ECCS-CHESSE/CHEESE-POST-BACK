@@ -17,12 +17,12 @@ public class CortesController {
     private final CortesService cortesService;
 
     @PostMapping("/data/corte/{id}")
-    public ResponseEntity<ResponseDto<Object>> corte(@PathVariable int id) {
+    public ResponseEntity<ResponseDto<Object>> corte(@PathVariable("id") int id) {
         return ResponseEntity.ok(cortesService.getDataCorte(id));
     }
    
     @PostMapping("/cortes/validar/{idSucursal}")
-    public ResponseEntity<ResponseDto<Object>> validarCorteAbierto(@PathVariable int idSucursal) {
+    public ResponseEntity<ResponseDto<Object>> validarCorteAbierto(@PathVariable("idSucursal") int idSucursal) {
         return ResponseEntity.ok(cortesService.getValidarCorteAbierto(idSucursal));
     }
 
