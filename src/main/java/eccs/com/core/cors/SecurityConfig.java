@@ -61,6 +61,8 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         
         config.setAllowedOriginPatterns(Arrays.asList(
+            "http://127.0.0.1:17891",
+            "http://3.144.140.102",
             "http://localhost:4200",
             "http://localhost:42001",
             "http://eccs-cheese-pizza-front.s3-website.us-east-2.amazonaws.com",

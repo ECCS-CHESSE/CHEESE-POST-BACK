@@ -22,6 +22,11 @@ public interface CortesQuery extends JpaRepository<CortesEntity, Long> {
         @Param("id") Integer id
     );
 
+    @Query(value = "SELECT * FROM \"pos\".fn_validar_corte_abierto(:idSucursal)", nativeQuery = true)
+    List<Map<String, Object>> getValidarCorteAbierto(
+        @Param("idSucursal") Integer idSucursal
+    );
+
     @Query(value = "SELECT * FROM \"controlventas\".fn_abrir_nuevo_eccs_cortes(:idSucursal, :idEmpleado, :monto)", nativeQuery = true)
     List<Map<String, Object>> getAbrirCorte(
         @Param("idSucursal") Integer idSucursal,

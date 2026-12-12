@@ -1,9 +1,9 @@
 package eccs.com.modules.pos.cortes.controller;
 
 import eccs.com.core.dtos.ResponseDto;
-import eccs.com.modules.pos.cortes.dto.AuthRequestDTO;
 import eccs.com.modules.pos.cortes.dto.AbrirCorteRequestDto;
 import eccs.com.modules.pos.cortes.dto.CerrarCorteRequestDto;
+import eccs.com.modules.pos.cortes.dto.AuthRequestDTO;
 import eccs.com.modules.pos.cortes.service.CortesService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ public class CortesController {
     private final CortesService cortesService;
 
     @PostMapping("/data/corte/{id}")
-    public ResponseEntity<ResponseDto<Object>> corte(@PathVariable int id) {
+    public ResponseEntity<ResponseDto<Object>> corte(@PathVariable("id") int id) {
         return ResponseEntity.ok(cortesService.getDataCorte(id));
     }
 
@@ -27,6 +27,11 @@ public class CortesController {
         return ResponseEntity.ok(cortesService.authGerente(request));
     }
    
+    @PostMapping("/cortes/validar/{idSucursal}")
+    public ResponseEntity<ResponseDto<Object>> validarCorteAbierto(@PathVariable("idSucursal") int idSucursal) {
+        return ResponseEntity.ok(cortesService.getValidarCorteAbierto(idSucursal));
+    }
+
     @PostMapping("/abrir")
     public ResponseEntity<ResponseDto<Object>> abrirCorte(@Valid @RequestBody AbrirCorteRequestDto request) {
         return ResponseEntity.ok(cortesService.getAbrirCorte(request));

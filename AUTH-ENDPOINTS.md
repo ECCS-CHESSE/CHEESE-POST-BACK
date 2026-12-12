@@ -13,6 +13,10 @@ Endpoint público, no requiere token.
 }
 ```
 
+
+
+
+
 ### Respuesta exitosa
 
 ```json
@@ -50,7 +54,6 @@ Endpoint público, no requiere token.
 ```sql
 SELECT * FROM "controlauth".fn_login(:usuario, :pass)
 ```
-
 ---
 
 ## POST `/controlvalidaciones/nip`
