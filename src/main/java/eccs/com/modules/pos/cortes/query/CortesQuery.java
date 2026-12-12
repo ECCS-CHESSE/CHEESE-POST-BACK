@@ -1,10 +1,11 @@
-package eccs.com.modules.controlventas.cortes.query;
+package eccs.com.modules.pos.cortes.query;
 
-import eccs.com.modules.controlventas.cortes.entity.CortesEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import eccs.com.modules.pos.cortes.entity.CortesEntity;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -12,6 +13,9 @@ import java.util.Map;
 
 @Repository
 public interface CortesQuery extends JpaRepository<CortesEntity, Long> {
+
+    @Query(value = "SELECT * FROM \"pos\".fn_auth_gerente(:usuario, :pass, :id)", nativeQuery = true)
+    List<Map<String, Object>> authGerente(@Param("usuario") String usuario, @Param("pass") String pass, @Param("id") Integer id);
 
     @Query(value = "SELECT * FROM \"controlventas\".fn_get_data_corte(:id)", nativeQuery = true)
     List<Map<String, Object>> getCatalogoCortes(

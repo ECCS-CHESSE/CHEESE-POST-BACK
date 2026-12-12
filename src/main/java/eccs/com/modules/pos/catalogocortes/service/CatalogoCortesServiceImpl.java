@@ -1,9 +1,9 @@
-package eccs.com.modules.controlventas.catalogocortes.service;
+package eccs.com.modules.pos.catalogocortes.service;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
-import eccs.com.modules.controlventas.catalogocortes.dto.CatalogoCortesRequestDto;
-import eccs.com.modules.controlventas.catalogocortes.query.CatalogoCortesQuery;
+import eccs.com.modules.pos.catalogocortes.dto.CatalogoCortesRequestDto;
+import eccs.com.modules.pos.catalogocortes.query.CatalogoCortesQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

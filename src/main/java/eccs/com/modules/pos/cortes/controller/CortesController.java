@@ -1,16 +1,17 @@
-package eccs.com.modules.controlventas.cortes.controller;
+package eccs.com.modules.pos.cortes.controller;
 
 import eccs.com.core.dtos.ResponseDto;
-import eccs.com.modules.controlventas.cortes.dto.AbrirCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.dto.CerrarCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.service.CortesService;
+import eccs.com.modules.pos.cortes.dto.AuthRequestDTO;
+import eccs.com.modules.pos.cortes.dto.AbrirCorteRequestDto;
+import eccs.com.modules.pos.cortes.dto.CerrarCorteRequestDto;
+import eccs.com.modules.pos.cortes.service.CortesService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/controlventas")
+@RequestMapping("/pos/cortes")
 @RequiredArgsConstructor
 public class CortesController {
 
@@ -20,13 +21,18 @@ public class CortesController {
     public ResponseEntity<ResponseDto<Object>> corte(@PathVariable int id) {
         return ResponseEntity.ok(cortesService.getDataCorte(id));
     }
+
+    @PostMapping("/auth")
+    public ResponseEntity<ResponseDto<Object>> getauth(@Valid @RequestBody AuthRequestDTO request) {
+        return ResponseEntity.ok(cortesService.authGerente(request));
+    }
    
-    @PostMapping("/cortes/abrir")
+    @PostMapping("/abrir")
     public ResponseEntity<ResponseDto<Object>> abrirCorte(@Valid @RequestBody AbrirCorteRequestDto request) {
         return ResponseEntity.ok(cortesService.getAbrirCorte(request));
     }
  
-    @PostMapping("/cortes/cerrar")
+    @PostMapping("/cerrar")
     public ResponseEntity<ResponseDto<Object>> cerrarCorte(@Valid @RequestBody CerrarCorteRequestDto request) {
         return ResponseEntity.ok(cortesService.getCerrarCorte(request));
     }

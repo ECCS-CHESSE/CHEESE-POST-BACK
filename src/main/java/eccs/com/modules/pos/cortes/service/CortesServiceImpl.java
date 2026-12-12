@@ -1,12 +1,16 @@
-package eccs.com.modules.controlventas.cortes.service;
+package eccs.com.modules.pos.cortes.service;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
-import eccs.com.modules.controlventas.cortes.dto.AbrirCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.dto.CerrarCorteRequestDto;
-import eccs.com.modules.controlventas.cortes.query.CortesQuery;
+import eccs.com.modules.pos.cortes.dto.AuthRequestDTO;
+import eccs.com.modules.pos.cortes.dto.AbrirCorteRequestDto;
+import eccs.com.modules.pos.cortes.dto.CerrarCorteRequestDto;
+import eccs.com.modules.pos.cortes.query.CortesQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import static eccs.com.modules.pos.util.AuthErrorUtil.esErrorCredenciales;
+import static eccs.com.modules.pos.util.AuthErrorUtil.esErrorEmpleadoNoEncontrado;
 
 @Service
 @RequiredArgsConstructor
@@ -14,6 +18,27 @@ public class CortesServiceImpl implements CortesService {
 
     private final CortesQuery cortesQuery;
     private final JsonParserMiddleware jsonParserMiddleware;
+    @Override
+    public ResponseDto<Object> authGerente(AuthRequestDTO request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                cortesQuery.authGerente(request.getUsuario(), request.getPass(), request.getId())
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - CANCELACIONES - FOLIO");
+            response.setMensaje("CONSULTA DE MANERA EXITOSA");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - CANCELACIONES - FOLIO");
+            response.setMensaje(esErrorCredenciales(e) || esErrorEmpleadoNoEncontrado(e)
+                ? "Usuario o contraseña incorrecta"
+                : "Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
 
     @Override
     public ResponseDto<Object> getDataCorte(int id ) {

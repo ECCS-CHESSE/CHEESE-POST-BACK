@@ -1,4 +1,4 @@
-package eccs.com.modules.controlventas.catalogocortes.dto;
+package eccs.com.modules.pos.catalogocortes.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

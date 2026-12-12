@@ -1,4 +1,4 @@
-package eccs.com.modules.controlventas.cortes.entity;
+package eccs.com.modules.pos.catalogocortes.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -10,7 +10,7 @@ import org.hibernate.annotations.Subselect;
 @Immutable
 @Subselect("SELECT 1 AS id")
 @Data
-public class CortesEntity {
+public class CatalogoCortesEntity {
     @Id
     private Long id;
 }
