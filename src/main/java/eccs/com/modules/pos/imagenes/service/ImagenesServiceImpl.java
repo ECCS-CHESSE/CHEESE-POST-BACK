@@ -3,6 +3,7 @@ package eccs.com.modules.pos.imagenes.service;
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.modules.pos.imagenes.dto.ImagenUploadRequestDto;
 import eccs.com.modules.pos.imagenes.dto.ImagenUrlRequestDto;
+import eccs.com.modules.pos.imagenes.dto.ImagenUrlsRequestDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,8 @@ import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignReques
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
 import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.UUID;
 
@@ -65,6 +68,30 @@ public class ImagenesServiceImpl implements ImagenesService {
             response.setSuccess(true);
             response.setMensaje("URL DE SUBIDA GENERADA");
             response.setResponse(Map.of("key", key, "uploadUrl", url));
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
+    public ResponseDto<Object> getImageUrls(ImagenUrlsRequestDto request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        response.setTitulo(TITULO);
+        try {
+            Map<String, String> urls = new LinkedHashMap<>();
+            for (String key : new LinkedHashSet<>(request.getKeys())) {
+                urls.put(key, presigner.presignGetObject(GetObjectPresignRequest.builder()
+                        .signatureDuration(Duration.ofMinutes(downloadMinutes))
+                        .getObjectRequest(GetObjectRequest.builder().bucket(bucket).key(key).build())
+                        .build()).url().toString());
+            }
+
+            response.setSuccess(true);
+            response.setMensaje("CONSULTA DE MANERA EXITOSA");
+            response.setResponse(urls);
         } catch (Exception e) {
             response.setSuccess(false);
             response.setMensaje("Error: " + e.getMessage());
