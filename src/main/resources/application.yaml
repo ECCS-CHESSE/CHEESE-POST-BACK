@@ -38,6 +38,15 @@ sync:
   prod:
     url: ${SYNC_PROD_URL:http://localhost:8080/eccs/v1/api/sync/import}
 
+aws:
+  region: ${AWS_REGION:us-east-2}
+  access-key: ${AWS_ACCESS_KEY_ID:}
+  secret-key: ${AWS_SECRET_ACCESS_KEY:}
+  s3:
+    bucket: ${AWS_S3_BUCKET:eccs-cheese-imagenes-pizza}
+    upload-expiration-minutes: ${AWS_S3_UPLOAD_EXPIRATION:5}
+    download-expiration-minutes: ${AWS_S3_DOWNLOAD_EXPIRATION:60}
+
 sucursal:
   id: ${SUCURSAL_ID:0}
 
