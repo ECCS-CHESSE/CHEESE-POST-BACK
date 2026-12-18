@@ -28,7 +28,7 @@ public class TicketServiceImpl implements TicketService {
         ResponseDto<Object> response = new ResponseDto<>();
         response.setTitulo(TITULO);
         try {
-            String resultado = ticketQuery.getXml();
+            String resultado = ticketQuery.getPdf();
             if (resultado == null || resultado.isBlank()) {
                 throw new IllegalStateException("La funcion de pdf no devolvio una respuesta");
             }
