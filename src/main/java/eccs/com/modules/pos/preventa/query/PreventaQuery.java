@@ -47,4 +47,11 @@ public interface PreventaQuery extends JpaRepository<PreventaEntity, Long> {
         @Param("idSucursal") Integer idSucursal,
         @Param("imagen") String imagen
     );
+
+    @Query(value = "SELECT * FROM \"pos\".fn_update_precio_imagen(:idPrecio, :idSucursal, :imagen)", nativeQuery = true)
+    List<Map<String, Object>> updatePrecioImagen(
+        @Param("idPrecio") Integer idPrecio,
+        @Param("idSucursal") Integer idSucursal,
+        @Param("imagen") String imagen
+    );
 }
