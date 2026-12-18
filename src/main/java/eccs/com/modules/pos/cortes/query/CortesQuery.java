@@ -34,7 +34,7 @@ public interface CortesQuery extends JpaRepository<CortesEntity, Long> {
         @Param("monto")      BigDecimal monto
     );
 
-    @Query(value = "SELECT * FROM \"controlventas\".fn_cerrar_eccs_corte(:id_eccs_sucursal, :id, :id_eccs_empleado)", nativeQuery = true)
+    @Query(value = "SELECT * FROM \"pos\".fn_cerrar_eccs_corte(:id_eccs_sucursal, :id, :id_eccs_empleado)", nativeQuery = true)
     List<Map<String, Object>> getCerrarCorte(
         @Param("id_eccs_sucursal") Integer id_eccs_sucursal,
         @Param("id_eccs_empleado") Integer id_eccs_empleado,

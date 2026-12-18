@@ -1,6 +1,7 @@
 package eccs.com.auth.login.controller;
 
 import eccs.com.auth.login.dto.AuthRequestDto;
+import eccs.com.auth.login.dto.ValidarSucursalDto;
 import eccs.com.auth.login.service.AuthService;
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.services.ResponseService;
@@ -24,5 +25,10 @@ public class AuthController {
     public ResponseEntity<ResponseDto<Object>> login(@Valid @RequestBody AuthRequestDto request) {
         Object result = authService.login(request);
         return responseService.ServiceResponse(new ResponseDto<>(), "Login exitoso", "Autenticación correcta", result);
+    }
+
+    @PostMapping("/validar-sucursal")
+    public ResponseEntity<ResponseDto<Object>> validarSucursal(@Valid @RequestBody ValidarSucursalDto request) {
+        return ResponseEntity.ok(authService.validarsucursal(request));
     }
 }

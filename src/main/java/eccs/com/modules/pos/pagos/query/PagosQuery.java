@@ -46,6 +46,14 @@ public interface PagosQuery extends JpaRepository<PagosEntity, Long> {
         @Param("monto") BigDecimal monto
     );
 
+    @Transactional
+    @Query(value = "SELECT * FROM \"pos\".fn_get_agregar_venta_al_corte(:id_eccs_sucursal, :id_venta, :id_empleado)", nativeQuery = true)
+    List<Map<String, Object>> agregarVentaAlCorte(
+        @Param("id_eccs_sucursal") Integer id_eccs_sucursal,
+        @Param("id_venta") Long id_venta,
+        @Param("id_empleado") Integer id_empleado
+    );
+
     @Query(value = "SELECT * FROM \"controlventas\".fn_ins_pago(:id_sucursal, :id, :id_empleado, :id_sat_forma_pago, :importe)", nativeQuery = true)
     List<Map<String, Object>> insertPago(
         @Param("id_sucursal") Integer id_sucursal,

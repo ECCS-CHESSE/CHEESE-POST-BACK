@@ -3,7 +3,9 @@ package eccs.com.auth.login.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eccs.com.auth.login.dto.AuthRequestDto;
 import eccs.com.auth.login.dto.LoginResponseDto;
+import eccs.com.auth.login.dto.ValidarSucursalDto;
 import eccs.com.auth.login.query.AuthQuery;
+import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
 import eccs.com.core.services.JwtUtil;
 import org.springframework.stereotype.Service;
@@ -45,5 +47,27 @@ public class LoginServiceImpl implements AuthService {
 
         String token = jwtUtil.generateToken(request.getUsuario(), claims);
         return Map.of("token", token, "empleado", result);
+    }
+
+    @Override
+    public ResponseDto<Object> validarsucursal(ValidarSucursalDto request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                loginQuery.findBySucursal(
+                    request.getId_sucursal()
+                )
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - AUTH");
+            response.setMensaje("Validación de sucursal realizada.");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - AUTH");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
     }
 }

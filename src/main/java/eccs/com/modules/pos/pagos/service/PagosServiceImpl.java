@@ -2,6 +2,7 @@ package eccs.com.modules.pos.pagos.service;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
+import eccs.com.modules.pos.pagos.dto.AgregarVentaAlCorteRequestDto;
 import eccs.com.modules.pos.pagos.dto.AuthNipDTO;
 import eccs.com.modules.pos.pagos.dto.CuponValidarRequestDto;
 import eccs.com.modules.pos.pagos.dto.PagoMontoRequestDto;
@@ -148,6 +149,30 @@ public class PagosServiceImpl implements PagosService {
             response.setSuccess(true);
             response.setTitulo("ECCS - CONTROL VENTAS - PAGOS");
             response.setMensaje("Pago con tarjeta procesado.");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - CONTROL VENTAS - PAGOS");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
+    public ResponseDto<Object> agregarVentaAlCorte(AgregarVentaAlCorteRequestDto request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                pagosQuery.agregarVentaAlCorte(
+                    request.getId_eccs_sucursal(),
+                    request.getId_venta(),
+                    request.getId_empleado()
+                )
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - CONTROL VENTAS - PAGOS");
+            response.setMensaje("Venta agregada al corte.");
             response.setResponse(result);
         } catch (Exception e) {
             response.setSuccess(false);

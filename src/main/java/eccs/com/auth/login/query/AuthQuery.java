@@ -14,4 +14,7 @@ public interface AuthQuery extends JpaRepository<AuthEntity, Long> {
 
     @Query(value = "SELECT * FROM \"controlauth\".fn_login(:usuario, :pass)", nativeQuery = true)
     List<Map<String, Object>> findByLogin(@Param("usuario") String usuario, @Param("pass") String pass);
+
+    @Query(value = "SELECT * FROM \"pos\".fn_validar_sucursal(:idSucursal)", nativeQuery = true)
+    List<Map<String, Object>> findBySucursal(@Param("idSucursal") Integer idSucursal);
 }

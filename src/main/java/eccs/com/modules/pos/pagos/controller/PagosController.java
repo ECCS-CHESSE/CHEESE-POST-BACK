@@ -1,6 +1,7 @@
 package eccs.com.modules.pos.pagos.controller;
 
 import eccs.com.core.dtos.ResponseDto;
+import eccs.com.modules.pos.pagos.dto.AgregarVentaAlCorteRequestDto;
 import eccs.com.modules.pos.pagos.dto.AuthNipDTO;
 import eccs.com.modules.pos.pagos.dto.CuponValidarRequestDto;
 import eccs.com.modules.pos.pagos.dto.PagoMontoRequestDto;
@@ -46,6 +47,12 @@ public class PagosController {
     @PostMapping("/tarjeta")
     public ResponseEntity<ResponseDto<Object>> pagoTarjeta(@Valid @RequestBody PagoMontoRequestDto request) {
         return ResponseEntity.ok(pagosService.pagoTarjeta(request));
+    }
+
+    @PostMapping("/agregar-venta-corte")
+    public ResponseEntity<ResponseDto<Object>> agregarVentaAlCorte(
+            @Valid @RequestBody AgregarVentaAlCorteRequestDto request) {
+        return ResponseEntity.ok(pagosService.agregarVentaAlCorte(request));
     }
 
 }
