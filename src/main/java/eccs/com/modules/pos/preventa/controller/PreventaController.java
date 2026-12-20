@@ -4,6 +4,7 @@ import eccs.com.core.dtos.ResponseDto;
 import eccs.com.modules.pos.preventa.dto.EliminarIngredientePreventaRequestDto;
 import eccs.com.modules.pos.preventa.dto.IngredientesProduccionRequestDto;
 import eccs.com.modules.pos.preventa.dto.PreventaRequestDto;
+import eccs.com.modules.pos.preventa.dto.UpdateCodigoPedidoRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdatePrecioImagenRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdateProductoImagenRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdateTipoVentaRequestDto;
@@ -53,5 +54,11 @@ public class PreventaController {
     public ResponseEntity<ResponseDto<Object>> updatePrecioImagen(
             @Valid @RequestBody UpdatePrecioImagenRequestDto request) {
         return ResponseEntity.ok(preventaService.updatePrecioImagen(request));
+    }
+
+    @PostMapping("/update/codigo/pedido")
+    public ResponseEntity<ResponseDto<Object>> updateCodigoPedido(
+            @Valid @RequestBody UpdateCodigoPedidoRequestDto request) {
+        return ResponseEntity.ok(preventaService.updateCodigoPedido(request));
     }
 }

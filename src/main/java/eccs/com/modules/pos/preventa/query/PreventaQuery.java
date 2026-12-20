@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import eccs.com.modules.pos.preventa.entity.PreventaEntity;
 
@@ -53,5 +54,14 @@ public interface PreventaQuery extends JpaRepository<PreventaEntity, Long> {
         @Param("idPrecio") Integer idPrecio,
         @Param("idSucursal") Integer idSucursal,
         @Param("imagen") String imagen
+    );
+
+    // @Transactional: la función hace UPDATE; sin esto Spring Data la corre en solo lectura.
+    @Transactional
+    @Query(value = "SELECT * FROM \"pos\".fn_update_codigo_pedido_plataforma(:idVenta, :idSucursal, :codigo)", nativeQuery = true)
+    List<Map<String, Object>> updateCodigoPedido(
+        @Param("idVenta") Integer idVenta,
+        @Param("idSucursal") Integer idSucursal,
+        @Param("codigo") String codigo
     );
 }
