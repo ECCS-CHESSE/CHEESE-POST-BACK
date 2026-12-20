@@ -53,13 +53,16 @@ public interface VentasQuery extends JpaRepository<CortesEntity, Long> {
         @Param("comentario") String comentario
     );
 
-    @Query(value = "select id, descripcion, id_eccs_plataforma as id_pedido " +
-                   "from public.eccs_tipo_pedido " +
-                   "where id_eccs_sucursal = :id_eccs_sucursal " +
-                   "and id_eccs_plataforma in (1,2,3,4) " +
-                   "and activo is true " +
-                   "and is_preventa is true " +
-                   "order by descripcion", nativeQuery = true)
+    @Query(value = """
+        select
+            id,
+            descripcion,
+            id_eccs_plataforma as id_pedido
+        from public.eccs_tipo_pedido
+        where id_eccs_sucursal = :id_eccs_sucursal
+            and activo is true
+        order by descripcion
+        """, nativeQuery = true)
     List<Map<String, Object>> getLstTiposVenta(
         @Param("id_eccs_sucursal") Integer id_eccs_sucursal
     );
