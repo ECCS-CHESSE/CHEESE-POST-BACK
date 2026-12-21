@@ -13,7 +13,7 @@ import eccs.com.modules.jrxml.corteparcial.service.CorteParcialPdfService;
 import jakarta.validation.Valid;
 
 @RestController("jrxmlCorteParcialController")
-@RequestMapping("/pdfcorteparcial")
+@RequestMapping("/corte")
 public class CorteParcialPdfController {
 
     private final CorteParcialPdfService corteParcialPdfService;
@@ -22,7 +22,7 @@ public class CorteParcialPdfController {
         this.corteParcialPdfService = corteParcialPdfService;
     }
 
-    @PostMapping("/corteparcial")
+    @PostMapping("/corteparcial/resumen")
     public ResponseEntity<ResponseDto<Object>> corteParcial(@Valid @RequestBody CorteParcialPdfRequestDto request) {
         return ResponseEntity.ok(corteParcialPdfService.corteParcialPdf(request));
     }

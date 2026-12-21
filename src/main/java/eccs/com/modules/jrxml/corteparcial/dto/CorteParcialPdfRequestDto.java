@@ -8,4 +8,5 @@ public class CorteParcialPdfRequestDto {
 
     @NotNull(message = "id_corte es requerido")
     private Integer id_corte;
+    private Integer id_empleado_genera;
 }
