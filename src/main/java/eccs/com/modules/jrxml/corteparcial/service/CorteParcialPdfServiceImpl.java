@@ -11,8 +11,10 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service("jrxmlCorteParcialService")
 @RequiredArgsConstructor
 public class CorteParcialPdfServiceImpl implements CorteParcialPdfService {
@@ -47,13 +49,15 @@ public class CorteParcialPdfServiceImpl implements CorteParcialPdfService {
             }
 
             Map<String, Object> parameters = new HashMap<>();
-            parameters.put("ID_CORTE", request.getId_corte());
+            parameters.put("id_corte", request.getId_corte());
+            parameters.put("id_empleado", request.getId_empleado_genera());
 
             byte[] pdf = responseService.generatePdfFromJrxml(jrxml, parameters);
 
             Map<String, Object> data = new HashMap<>();
-            data.put("pdf", Base64.getEncoder().encodeToString(pdf));
-
+            String pdfBase64 = Base64.getEncoder().encodeToString(pdf);
+            data.put("pdf", pdfBase64);
+           
             response.setSuccess(true);
             response.setMensaje("PDF GENERADO DE MANERA EXITOSA");
             response.setResponse(data);
