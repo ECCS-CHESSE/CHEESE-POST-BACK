@@ -10,5 +10,6 @@ public interface CortesService {
     public ResponseDto<Object> authGerente(AuthRequestDTO request);
     public ResponseDto<Object> getCerrarCorte(CerrarCorteRequestDto request);
     public ResponseDto<Object> getDataCorte(int id);
+    public ResponseDto<Object> getDataCorteParcial(int id);
     public ResponseDto<Object> getValidarCorteAbierto(int idSucursal);
 }
