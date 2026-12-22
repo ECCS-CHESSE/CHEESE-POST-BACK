@@ -22,6 +22,11 @@ public class CortesController {
         return ResponseEntity.ok(cortesService.getDataCorte(id));
     }
 
+    @PostMapping("/data/corte/parcial/{id}")
+    public ResponseEntity<ResponseDto<Object>> corteParcial(@PathVariable("id") int id) {
+        return ResponseEntity.ok(cortesService.getDataCorteParcial(id));
+    }
+
     @PostMapping("/auth")
     public ResponseEntity<ResponseDto<Object>> getauth(@Valid @RequestBody AuthRequestDTO request) {
         return ResponseEntity.ok(cortesService.authGerente(request));
