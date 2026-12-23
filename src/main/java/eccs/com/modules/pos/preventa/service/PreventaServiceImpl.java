@@ -172,13 +172,14 @@ public class PreventaServiceImpl implements PreventaService {
             Object result = jsonParserMiddleware.parseFunction(
                 preventaQuery.updateCodigoPedido(
                     request.getId_venta(),
-                    request.getId_sucursal(),
-                    request.getCodigo().trim().toUpperCase()
+                    request.getCodigo_pedido_plataforma(),
+                    request.getNombre_cliente_plataforma(),
+                    request.getCliente_telefono_plataforma()
                 )
             );
             response.setSuccess(true);
             response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
-            response.setMensaje("CODIGO DE PEDIDO ACTUALIZADO DE MANERA EXITOSA");
+            response.setMensaje("DATOS DEL PEDIDO DE PLATAFORMA AGREGADOS DE MANERA EXITOSA");
             response.setResponse(result);
         } catch (Exception e) {
             response.setSuccess(false);

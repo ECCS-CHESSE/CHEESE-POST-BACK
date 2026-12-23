@@ -56,12 +56,13 @@ public interface PreventaQuery extends JpaRepository<PreventaEntity, Long> {
         @Param("imagen") String imagen
     );
 
-    // @Transactional: la función hace UPDATE; sin esto Spring Data la corre en solo lectura.
+    // @Transactional: la función modifica la venta; sin esto Spring Data la corre en solo lectura.
     @Transactional
-    @Query(value = "SELECT * FROM \"pos\".fn_update_codigo_pedido_plataforma(:idVenta, :idSucursal, :codigo)", nativeQuery = true)
+    @Query(value = "SELECT * FROM \"pos\".fn_agregar_datos_pedido_plataforma(:idVenta, :codigoPedidoPlataforma, :nombreClientePlataforma, :clienteTelefonoPlataforma)", nativeQuery = true)
     List<Map<String, Object>> updateCodigoPedido(
         @Param("idVenta") Integer idVenta,
-        @Param("idSucursal") Integer idSucursal,
-        @Param("codigo") String codigo
+        @Param("codigoPedidoPlataforma") String codigoPedidoPlataforma,
+        @Param("nombreClientePlataforma") String nombreClientePlataforma,
+        @Param("clienteTelefonoPlataforma") Long clienteTelefonoPlataforma
     );
 }
