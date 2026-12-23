@@ -1,0 +1,10 @@
+package eccs.com.modules.jrxml.corteparcial.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class ImprimirCorteCerradoDto {
+    @NotNull(message = "id_corte es requerido")
+    private Integer id_corte;
+}

@@ -11,4 +11,7 @@ public interface CorteParcialPdfQuery extends JpaRepository<CorteParcialPdfEntit
 
     @Query(value = "SELECT CAST(\"pos\".fn_get_pdf_corte_parcial() AS text)", nativeQuery = true)
     String getPdf();
+   
+    @Query(value = "SELECT CAST(\"pos\".fn_get_pdf_corte_parcial() AS text)", nativeQuery = true)
+    String getPdfCorteCerrado();
 }

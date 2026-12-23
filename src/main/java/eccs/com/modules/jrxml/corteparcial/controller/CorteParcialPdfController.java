@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.modules.jrxml.corteparcial.dto.CorteParcialPdfRequestDto;
+import eccs.com.modules.jrxml.corteparcial.dto.ImprimirCorteCerradoDto;
 import eccs.com.modules.jrxml.corteparcial.service.CorteParcialPdfService;
 import jakarta.validation.Valid;
 
@@ -25,5 +26,11 @@ public class CorteParcialPdfController {
     @PostMapping("/corteparcial/resumen")
     public ResponseEntity<ResponseDto<Object>> corteParcial(@Valid @RequestBody CorteParcialPdfRequestDto request) {
         return ResponseEntity.ok(corteParcialPdfService.corteParcialPdf(request));
+    }
+
+    @PostMapping("/cortecerrado/resumen")
+    public ResponseEntity<ResponseDto<Object>> corteCerrado(
+            @Valid @RequestBody ImprimirCorteCerradoDto request) {
+        return ResponseEntity.ok(corteParcialPdfService.corteCerradoPdf(request));
     }
 }
