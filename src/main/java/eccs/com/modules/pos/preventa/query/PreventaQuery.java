@@ -65,4 +65,7 @@ public interface PreventaQuery extends JpaRepository<PreventaEntity, Long> {
         @Param("nombreClientePlataforma") String nombreClientePlataforma,
         @Param("clienteTelefonoPlataforma") Long clienteTelefonoPlataforma
     );
+
+    @Query(value = "SELECT * FROM \"pos\".fn_get_datos_pedido_plataforma(:id)", nativeQuery = true)
+    List<Map<String, Object>> getDatosPedidoPlataforma(@Param("id") Integer id);
 }

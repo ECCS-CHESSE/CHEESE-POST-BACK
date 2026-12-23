@@ -1,6 +1,7 @@
 package eccs.com.modules.pos.preventa.controller;
 
 import eccs.com.core.dtos.ResponseDto;
+import eccs.com.modules.pos.preventa.dto.DatosPedidoPlataformaRequestDto;
 import eccs.com.modules.pos.preventa.dto.EliminarIngredientePreventaRequestDto;
 import eccs.com.modules.pos.preventa.dto.IngredientesProduccionRequestDto;
 import eccs.com.modules.pos.preventa.dto.PreventaRequestDto;
@@ -60,5 +61,11 @@ public class PreventaController {
     public ResponseEntity<ResponseDto<Object>> updateCodigoPedido(
             @Valid @RequestBody UpdateCodigoPedidoRequestDto request) {
         return ResponseEntity.ok(preventaService.updateCodigoPedido(request));
+    }
+
+    @PostMapping("/datos/pedido/plataforma")
+    public ResponseEntity<ResponseDto<Object>> getDatosPedidoPlataforma(
+            @Valid @RequestBody DatosPedidoPlataformaRequestDto request) {
+        return ResponseEntity.ok(preventaService.getDatosPedidoPlataforma(request));
     }
 }

@@ -2,6 +2,7 @@ package eccs.com.modules.pos.preventa.service;
 
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
+import eccs.com.modules.pos.preventa.dto.DatosPedidoPlataformaRequestDto;
 import eccs.com.modules.pos.preventa.dto.EliminarIngredientePreventaRequestDto;
 import eccs.com.modules.pos.preventa.dto.IngredientesProduccionRequestDto;
 import eccs.com.modules.pos.preventa.dto.PreventaRequestDto;
@@ -180,6 +181,26 @@ public class PreventaServiceImpl implements PreventaService {
             response.setSuccess(true);
             response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
             response.setMensaje("DATOS DEL PEDIDO DE PLATAFORMA AGREGADOS DE MANERA EXITOSA");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
+    public ResponseDto<Object> getDatosPedidoPlataforma(DatosPedidoPlataformaRequestDto request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                preventaQuery.getDatosPedidoPlataforma(request.getId())
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
+            response.setMensaje("CONSULTA DE MANERA EXITOSA");
             response.setResponse(result);
         } catch (Exception e) {
             response.setSuccess(false);
