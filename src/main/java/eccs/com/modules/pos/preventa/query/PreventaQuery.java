@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import eccs.com.modules.pos.preventa.entity.PreventaEntity;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -68,4 +69,14 @@ public interface PreventaQuery extends JpaRepository<PreventaEntity, Long> {
 
     @Query(value = "SELECT * FROM \"pos\".fn_get_datos_pedido_plataforma(:id)", nativeQuery = true)
     List<Map<String, Object>> getDatosPedidoPlataforma(@Param("id") Integer id);
+
+    @Transactional
+    @Query(value = "SELECT * FROM \"pos\".fn_update_fecha_entrega(:id, :fechaEntrega)", nativeQuery = true)
+    List<Map<String, Object>> updateFechaEntrega(
+        @Param("id") Integer id,
+        @Param("fechaEntrega") LocalDateTime fechaEntrega
+    );
+
+    @Query(value = "SELECT * FROM \"pos\".fn_get_fecha_entrega(:id)", nativeQuery = true)
+    List<Map<String, Object>> getFechaEntrega(@Param("id") Integer id);
 }

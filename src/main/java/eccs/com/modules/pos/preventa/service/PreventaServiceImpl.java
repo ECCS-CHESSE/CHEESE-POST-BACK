@@ -4,9 +4,11 @@ import eccs.com.core.dtos.ResponseDto;
 import eccs.com.core.middleware.JsonParserMiddleware;
 import eccs.com.modules.pos.preventa.dto.DatosPedidoPlataformaRequestDto;
 import eccs.com.modules.pos.preventa.dto.EliminarIngredientePreventaRequestDto;
+import eccs.com.modules.pos.preventa.dto.FechaEntregaRequestDto;
 import eccs.com.modules.pos.preventa.dto.IngredientesProduccionRequestDto;
 import eccs.com.modules.pos.preventa.dto.PreventaRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdateCodigoPedidoRequestDto;
+import eccs.com.modules.pos.preventa.dto.UpdateFechaEntregaRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdatePrecioImagenRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdateProductoImagenRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdateTipoVentaRequestDto;
@@ -197,6 +199,46 @@ public class PreventaServiceImpl implements PreventaService {
         try {
             Object result = jsonParserMiddleware.parseFunction(
                 preventaQuery.getDatosPedidoPlataforma(request.getId())
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
+            response.setMensaje("CONSULTA DE MANERA EXITOSA");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
+    public ResponseDto<Object> updateFechaEntrega(UpdateFechaEntregaRequestDto request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                preventaQuery.updateFechaEntrega(request.getId(), request.getFecha_entrega())
+            );
+            response.setSuccess(true);
+            response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
+            response.setMensaje("FECHA DE ENTREGA ACTUALIZADA DE MANERA EXITOSA");
+            response.setResponse(result);
+        } catch (Exception e) {
+            response.setSuccess(false);
+            response.setTitulo("ECCS - SISTEMA POS - PREVENTA");
+            response.setMensaje("Error: " + e.getMessage());
+            response.setResponse(null);
+        }
+        return response;
+    }
+
+    @Override
+    public ResponseDto<Object> getFechaEntrega(FechaEntregaRequestDto request) {
+        ResponseDto<Object> response = new ResponseDto<>();
+        try {
+            Object result = jsonParserMiddleware.parseFunction(
+                preventaQuery.getFechaEntrega(request.getId())
             );
             response.setSuccess(true);
             response.setTitulo("ECCS - SISTEMA POS - PREVENTA");

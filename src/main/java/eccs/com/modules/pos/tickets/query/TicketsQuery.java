@@ -11,6 +11,6 @@ import java.util.Map;
 
 @Repository
 public interface TicketsQuery extends JpaRepository<TicketsEntity, Long> {
-    @Query(value = "SELECT * FROM \"pos\".fn_get_catalogo_tikets(:id_eccs_sucursal)", nativeQuery = true)
+    @Query(value = "SELECT * FROM \"pos\".fn_get_data_tickets(:id_eccs_sucursal)", nativeQuery = true)
     List<Map<String, Object>> getTickets(@Param("id_eccs_sucursal") Integer id_sucursal);
 }

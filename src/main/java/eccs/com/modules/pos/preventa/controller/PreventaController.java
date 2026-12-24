@@ -3,9 +3,11 @@ package eccs.com.modules.pos.preventa.controller;
 import eccs.com.core.dtos.ResponseDto;
 import eccs.com.modules.pos.preventa.dto.DatosPedidoPlataformaRequestDto;
 import eccs.com.modules.pos.preventa.dto.EliminarIngredientePreventaRequestDto;
+import eccs.com.modules.pos.preventa.dto.FechaEntregaRequestDto;
 import eccs.com.modules.pos.preventa.dto.IngredientesProduccionRequestDto;
 import eccs.com.modules.pos.preventa.dto.PreventaRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdateCodigoPedidoRequestDto;
+import eccs.com.modules.pos.preventa.dto.UpdateFechaEntregaRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdatePrecioImagenRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdateProductoImagenRequestDto;
 import eccs.com.modules.pos.preventa.dto.UpdateTipoVentaRequestDto;
@@ -67,5 +69,17 @@ public class PreventaController {
     public ResponseEntity<ResponseDto<Object>> getDatosPedidoPlataforma(
             @Valid @RequestBody DatosPedidoPlataformaRequestDto request) {
         return ResponseEntity.ok(preventaService.getDatosPedidoPlataforma(request));
+    }
+
+    @PostMapping("/update/fecha/entrega")
+    public ResponseEntity<ResponseDto<Object>> updateFechaEntrega(
+            @Valid @RequestBody UpdateFechaEntregaRequestDto request) {
+        return ResponseEntity.ok(preventaService.updateFechaEntrega(request));
+    }
+
+    @PostMapping("/get/fecha/entrega")
+    public ResponseEntity<ResponseDto<Object>> getFechaEntrega(
+            @Valid @RequestBody FechaEntregaRequestDto request) {
+        return ResponseEntity.ok(preventaService.getFechaEntrega(request));
     }
 }
