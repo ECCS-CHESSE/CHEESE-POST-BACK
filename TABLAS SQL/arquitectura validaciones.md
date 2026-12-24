@@ -66,7 +66,7 @@ A  App agrega pizza
                            ├─ lock por venta
                            ├─ regla 01: validar
                            │     ├─ el tamano aplica 2 x 1?  (fn_resolver_tamano_precio + bandera)
-                           │     ├─ plataforma? (pendiente definir)
+                           │     ├─ el tipo de pedido permite 2 x 1? (fn_tipo_pedido_aplica_2_x_1; Uber/Didi/app no)
                            │     └─ hay linea disponible del mismo tamano?
                            │            no -> queda esperando (sin cambios)
                            │            si -> regla 01: aplicar
@@ -126,7 +126,9 @@ con `id_eccs_tamano_pizza`.
 - Crear las columnas `id_pareja_2_x_1` e `id_origen_refresco_gratis` (script de ALTER).
 - Partir `fn_validacion_01_promocion_2_x_1` en validar / aplicar / revertir.
 - Crear `fn_revertir_validaciones_venta_info` y enlazarla al flujo de eliminar o cancelar linea.
-- Definir si el 2 x 1 aplica a pedidos de plataforma (tipo de pedido 4: Uber, Didi).
+- Plataforma: resuelto. Uber, Didi y la app movil no llevan 2 x 1 (`eccs_tipo_pedido.is_aplica_2_x_1 = false`,
+  helper `fn_tipo_pedido_aplica_2_x_1`). Al cambiar el tipo de venta, `pos.fn_update_tipo_venta` llama a
+  `fn_recalcular_validaciones_venta` y el 2 x 1 se quita o se reaplica en toda la venta [probado].
 - Decidir el destino de `fn_agregar_eccs_productos_pizzas_venta` (la usan `preventa.ts:304` y
   `venta-comprobante.ts:287`) y de las lineas con cantidad mayor a 1.
 - Regla 02: refresco gratis.
@@ -151,3 +153,15 @@ aplicar (escribe) y revertir (deshace).
 
 Total: 10 funciones (1 helper, 3 de la regla 01, 3 de la regla 02, 2 del orquestador).
 La regla 03 se suma despues.
+
+## 8. Funciones agregadas despues del diseno inicial
+
+| Funcion | Que hace | Estado |
+|---|---|---|
+| `fn_tipo_pedido_aplica_2_x_1(_id_venta)` | Lee `eccs_tipo_pedido.is_aplica_2_x_1` del tipo de la venta. Uber, Didi y app movil: false. | probado |
+| `fn_regla_01_2_x_1_descuento_por_cantidad(cantidad, valor)` | `floor(cantidad / 2) x valor` (calculo puro). | probado |
+| `fn_regla_01_2_x_1_por_cantidad_aplicar(sucursal, linea)` | Descuento propio de una linea con cantidad 2 o mas. | probado |
+| `fn_aplicar_validaciones_cantidad_venta_info(sucursal, venta, linea)` | Orquestador para cambios de cantidad (+ y -). | probado |
+| `fn_recalcular_validaciones_venta(sucursal, venta)` | Limpia el 2 x 1 de toda la venta y la vuelve a evaluar linea por linea. Lo usa el cambio de tipo de venta. | probado |
+
+Las funciones del carrito (eliminar, +, -, cambio de tipo de venta) estan en `carrito funciones/carrito_funciones.sql`.

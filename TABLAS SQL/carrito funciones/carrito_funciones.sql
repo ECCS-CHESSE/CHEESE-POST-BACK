@@ -11,6 +11,7 @@
 --   2. pos.fn_carrito_aumentar_cantidad                   boton +            [listo, falta probar]
 --   3. pos.fn_carrito_disminuir_cantidad                  boton -            [listo, falta probar]
 --   4. pos.fn_carrito_cambiar_cantidad                    + y - (backend)    [listo, probado]
+--   5. pos.fn_update_tipo_venta                           cambio tipo venta  [listo, probado]
 --   (reemplazan a controlventas.fn_item_aumenta; ver arquitectura.md)
 --
 -- Las funciones se van agregando una por una, abajo de la anterior.
@@ -398,3 +399,157 @@ exception
         );
 end;
 $$;
+
+
+--======================================================================================================================
+-- 5. VENTA: cambiar el tipo de venta
+-- pos.fn_update_tipo_venta (la que llama /sistemapos/preventa/update/tipoventa)
+-- Cambio: despues de recalcular los precios (paso 5) se recalculan las validaciones de toda la venta (paso 5b),
+-- porque el tipo de pedido puede permitir o no el 2 x 1 (Uber, Didi y app movil no) y los precios pueden cambiar.
+--======================================================================================================================
+CREATE OR REPLACE FUNCTION pos.fn_update_tipo_venta(_id_sucursal integer, _id_venta integer, _tipo_pedido integer)
+ RETURNS json
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    _productos_actualizados INTEGER := 0;
+    _id_venta_encontrada BIGINT;
+    _validaciones JSON;
+BEGIN
+
+    ------------------------------------------------------------------------
+    -- 1. Validamos el tipo de pedido
+    ------------------------------------------------------------------------
+
+--     IF _tipo_pedido IS NULL OR _tipo_pedido NOT IN (1, 4) THEN
+--         RAISE EXCEPTION 'Tipo de pedido no válido. Utiliza 1 Mostrador o 4 Plataforma.';
+--     END IF;
+
+    ------------------------------------------------------------------------
+    -- 2. Validamos y bloqueamos la venta
+    ------------------------------------------------------------------------
+
+    SELECT eccs_comprobante_venta.id
+    INTO _id_venta_encontrada
+    FROM eccs_comprobante_venta
+    WHERE eccs_comprobante_venta.id = _id_venta
+      AND eccs_comprobante_venta.id_eccs_sucursal = _id_sucursal
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'No existe la venta % en la sucursal %.',
+            _id_venta, _id_sucursal;
+    END IF;
+
+    ------------------------------------------------------------------------
+    -- 3. Actualizamos el tipo de pedido
+    ------------------------------------------------------------------------
+
+    UPDATE eccs_comprobante_venta
+    SET id_eccs_tipo_pedido = _tipo_pedido
+    WHERE id = _id_venta
+      AND id_eccs_sucursal = _id_sucursal;
+
+    ------------------------------------------------------------------------
+    -- 4. Obtenemos el precio base del tamaño y sumamos los ingredientes
+    ------------------------------------------------------------------------
+
+    WITH totales_detalle AS (
+        SELECT
+            eccs_venta_produccion_detalle.id_eccs_venta_produccion,
+            SUM(
+                eccs_venta_produccion_detalle.cantidad *
+                eccs_venta_produccion_detalle.precio
+            ) AS total_detalle
+        FROM eccs_venta_produccion_detalle
+        WHERE eccs_venta_produccion_detalle.id_eccs_comprobante_venta = _id_venta
+          AND eccs_venta_produccion_detalle.activo IS TRUE
+        GROUP BY
+            eccs_venta_produccion_detalle.id_eccs_venta_produccion
+    ),
+    precios_actualizar AS (
+        SELECT
+            eccs_comprobante_venta_info.id,
+
+            COALESCE(
+                CASE
+                    WHEN _tipo_pedido = 4
+                        THEN eccs_producto_servicio_precios.precio_plataforma
+                    ELSE eccs_producto_servicio_precios.precio
+                END,
+                0
+            )
+            +
+            COALESCE(totales_detalle.total_detalle, 0)
+            AS nuevo_precio
+
+        FROM eccs_venta_produccion
+
+        INNER JOIN eccs_comprobante_venta_info
+            ON eccs_comprobante_venta_info.id_eccs_venta_produccion =
+               eccs_venta_produccion.id
+
+        INNER JOIN eccs_producto_servicio_precios
+            ON eccs_producto_servicio_precios.id =
+               eccs_venta_produccion.id_producto_precio_tamano
+
+        LEFT JOIN totales_detalle
+            ON totales_detalle.id_eccs_venta_produccion =
+               eccs_venta_produccion.id
+
+        WHERE eccs_venta_produccion.id_eccs_comprobante_venta = _id_venta
+          AND eccs_venta_produccion.activo IS TRUE
+          AND eccs_comprobante_venta_info.id_eccs_comprobante_venta = _id_venta
+          AND eccs_comprobante_venta_info.activo IS TRUE
+          -- Las pizzas armadas conservan su precio (mitad mas cara + extras, ya calculado al armarlas):
+          -- esta formula (tamano + suma del detalle) las inflaba al sumar las dos mitades.
+          AND eccs_comprobante_venta_info.is_armado_pizza IS NOT TRUE
+    )
+
+    ------------------------------------------------------------------------
+    -- 5. Actualizamos el precio unitario del producto vendido
+    ------------------------------------------------------------------------
+
+    UPDATE eccs_comprobante_venta_info
+    SET valor_unitario = precios_actualizar.nuevo_precio
+    FROM precios_actualizar
+    WHERE eccs_comprobante_venta_info.id = precios_actualizar.id;
+
+    GET DIAGNOSTICS _productos_actualizados = ROW_COUNT;
+
+    ------------------------------------------------------------------------
+    -- 5b. Recalculamos las validaciones de toda la venta (2 x 1 segun el tipo de pedido y los precios nuevos)
+    ------------------------------------------------------------------------
+
+    _validaciones := "pos".fn_recalcular_validaciones_venta(_id_sucursal, _id_venta);
+
+    ------------------------------------------------------------------------
+    -- 6. Respuesta
+    ------------------------------------------------------------------------
+
+    RETURN JSON_BUILD_OBJECT(
+        'success', TRUE,
+        'mensaje', 'Se actualizó el tipo de venta correctamente.',
+        'id_venta', _id_venta,
+        'tipo_pedido', _tipo_pedido,
+        'tipo_venta',
+            CASE
+                WHEN _tipo_pedido = 1 THEN 'MOSTRADOR'
+                WHEN _tipo_pedido = 4 THEN 'PLATAFORMA'
+            END,
+        'productos_actualizados', _productos_actualizados,
+        'validaciones', _validaciones
+    );
+
+EXCEPTION
+    WHEN OTHERS THEN
+
+        RETURN JSON_BUILD_OBJECT(
+            'success', FALSE,
+            'mensaje', SQLERRM,
+            'sqlstate', SQLSTATE,
+            'data', NULL
+        );
+
+END;
+$function$;

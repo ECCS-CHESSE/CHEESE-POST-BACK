@@ -1,26 +1,128 @@
 -- auto-generated definition
-create table eccs_tipo_pedido
+create table eccs_estatus
 (
-    id                 serial
+    id          bigserial
         primary key,
-    descripcion        varchar,
-    id_eccs_sucursal   integer
-        constraint id_eccs_sucursal_fkey
-            references eccs_sucursal,
-    activo             boolean default true,
-    id_eccs_plataforma integer,
-    subtitulo          varchar,
-    icono              text,
-    codigo             varchar,
-    is_preventa        boolean default false
+    descripcion varchar(50) not null,
+    icon        text,
+    modulo      varchar(50),
+    orden       varchar(50),
+    activo      boolean default true
 );
 
+
+3,CANCELADA,,,,true
+11,PENDIENTE - SYNC,,,,true
+12,SYNC - BD,,,,true
+13,SYNCRONIZADA,,,,true
+2,SUSPENDIDA,,,,true
+21,CERRADO,,,,true
+26,ERROR DEL PAC,,,,true
+10,EDICION,,,,true
+8,PAGADA,,,,true
+1,ACTIVO,,,,true
+20,ABIERTO,,,,true
+7,POR PAGAR,,,,true
+
+
+create table eccs_empleado
+(
+    id               serial
+        primary key,
+    nombre           varchar(100)        not null,
+    apellidop        varchar(100),
+    apellidom        varchar(100),
+    correo_personal  varchar(45),
+    rfc              varchar(25),
+    fecharegistro    timestamp default now(),
+    nivelacceso      integer   default 1,
+    activo           boolean   default true,
+    id_eccs_sucursal integer   default 1 not null
+        constraint id_eccs_sucursal_fkey
+            references eccs_sucursal,
+    id_eccs_estatus  integer   default 1 not null
+        constraint id_eccs_estatus_fkey
+            references eccs_estatus,
+    id_eccs_empleado integer
+        constraint id_eccs_empleado_fkey
+            references eccs_empleado,
+    nip              varchar
+);
+
+
+-- auto-generated definition
+create table eccs_tipo_comprobante
+(
+    id                       serial
+        primary key,
+    id_eccs_modulo           integer
+        constraint eccs_modulo_fkey
+            references eccs_modulo,
+    descripcion              varchar,
+    serie                    varchar,
+    folio_inicial            integer default 1     not null,
+    folio_anterior           integer default 0     not null,
+    folio_final              integer default 99999 not null,
+    razonsocial              varchar,
+    rfc                      varchar,
+    cp                       varchar,
+    numerocertificado        varchar,
+    id_sat_regimenfiscalcfdi integer
+        references sat_regimenfiscalcfdi
+        constraint sat_regimenfiscalcfdi_fkey1
+            references sat_regimenfiscalcfdi,
+    id_sat_usocfdi           integer
+        references sat_usocfdi
+        constraint sat_usocfdi_fkey1
+            references sat_usocfdi,
+    passkey                  varchar,
+    archivokey               text,
+    certificadocert          text,
+    produccion               boolean default true,
+    activo                   boolean default true,
+    id_eccs_empleado         integer
+        constraint id_eccs_empleado_fkey
+            references eccs_empleado,
+    id_eccs_sucursal         integer
+        constraint id_eccs_sucursal_fkey
+            references eccs_sucursal,
+    apikey                   varchar,
+    usuario                  varchar,
+    imagen                   bytea,
+    url_rigel                varchar
+);
+
+create table eccs_tipo_pedido
+(
+    id                   serial
+        primary key,
+    descripcion          varchar,
+    id_eccs_sucursal     integer
+        constraint id_eccs_sucursal_fkey
+            references eccs_sucursal,
+    activo               boolean default true,
+    id_eccs_plataforma   integer,
+    subtitulo            varchar,
+    icono                text,
+    codigo               varchar,
+    is_preventa          boolean default false,
+    is_mostrador         boolean default false,
+    is_telefono          boolean default false,
+    is_pasan_por_ellas   boolean default false,
+    is_plataforma        boolean default false,
+    is_aplicacion        boolean default false,
+    imagen_url           varchar,
+    is_uber              boolean default false,
+    is_didi              boolean default false,
+    is_aplicacion_chesse boolean default false
+);
 -- valores para saber tipo de venta o pdido 
-12,MOSTRADOR,17,true,1,Venta en mostrador,pi pi-shop,,true
-13,TELEFONO,17,true,2,Venta para envío,pi pi-phone,,true
-14,PASAN POR ELLAS,17,true,3,Cliente recoge,pi pi-clock,,true
-160,UBER EATS,17,true,4,PEDIDOS DE UBER,pi pi-phone,"",false
-159,DIDI FOOD,17,true,4,PEDIDOS DE DIDI,pi pi-phone,"",false
+12,MOSTRADOR,17,true,1,Venta en mostrador,pi pi-shop,,true,true,false,false,false,false,,false,false,false
+13,TELEFONO,17,true,2,Venta para envío,pi pi-phone,,true,false,true,false,false,false,,false,false,false
+14,PASAN POR ELLAS,17,true,3,Cliente recoge,pi pi-clock,,true,false,false,true,false,false,,false,false,false
+160,UBER EATS,17,true,4,PEDIDOS DE UBER,pi pi-phone,"",false,false,false,false,true,false,plataformas/ed9aced4-73c4-49a8-aa3e-7c474825ffb8.webp,true,false,false
+159,DIDI FOOD,17,true,4,PEDIDOS DE DIDI,pi pi-phone,"",false,false,false,false,true,false,plataformas/ea1102d5-7b11-4231-bcaf-b9c48c3787e9.webp,false,true,false
+161,APLICACION CHEESE APP,17,true,4,VENTA EN APP,pi pi-shop,,true,false,false,false,true,false,plataformas/fe8f7556-3db1-4d10-99f5-d00bee05bdae.webp,false,false,true
 
 
 -- auto-generated definition
@@ -54,6 +156,9 @@ create table eccs_cortes
         constraint id_eccs_cajas_mostrador_fkey
             references eccs_cajas_mostrador
 );
+
+
+
 
 
 -- auto-generated definition
@@ -174,9 +279,81 @@ create table eccs_comprobante_venta
         constraint id_eccs_empleado_cancelo_fkey
             references eccs_empleado,
     fecha_cancelacion                     timestamp,
-    codigo_pedido_plataforma              varchar
+    codigo_pedido_plataforma              varchar,
+    nombre_cliente_plataforma             varchar,
+    cliente_telefono_plataforma           bigint,
+    fecha_entrega                         timestamp,
+    is_ya_pasaron_por_ella                boolean   default false
 );
 
+-- auto-generated definition
+create table eccs_cliente
+(
+    id                       bigserial
+        constraint id_cliente_pkey
+            primary key,
+    fecha_creacion           timestamp default now(),
+    nombre                   varchar
+        constraint uq_eccs_cliente_nombre
+            unique,
+    telefono                 bigint,
+    rfc                      varchar
+        constraint uq_eccs_cliente_rfc
+            unique,
+    correo                   varchar,
+    id_sat_usocfdi           integer   default 3
+        constraint fk_id_sat_usocfdi
+            references sat_usocfdi,
+    id_sat_regimenfiscalcfdi integer   default 11
+        references sat_regimenfiscalcfdi
+        constraint sat_regimenfiscalcfdi_fkey1
+            references sat_regimenfiscalcfdi,
+    id_eccs_estatus          integer   default 1
+        constraint id_eccs_estatus_fkey
+            references eccs_estatus,
+    id_eccs_tipo_cliente     integer   default 1
+        constraint id_tipo_fkey
+            references eccs_tipo_cliente,
+    id_eccs_empleado         integer
+        constraint id_eccs_empleado_fkey
+            references eccs_empleado,
+    id_eccs_sucursal         integer
+        constraint id_eccs_sucursal_fkey
+            references eccs_sucursal,
+    activo                   boolean   default true,
+    predeterminado           boolean   default false,
+    is_ya_facturo            boolean   default false,
+    codigo_postal            varchar,
+    constraint fk_cliente_campos_son_unicos
+        unique (id, rfc)
+);
+
+-- auto-generated definition
+create table eccs_cliente_domicilio
+(
+    id               bigserial
+        primary key,
+    id_eccs_cliente  integer not null
+        constraint eccs_cliente_fk
+            references eccs_cliente,
+    lada             varchar default '+ 52'::character varying,
+    telefono         varchar(20),
+    calle            varchar not null,
+    cp               varchar,
+    id_estatus       integer default 1
+        references eccs_estatus,
+    predeterminado   boolean default false,
+    activo           boolean default true,
+    id_eccs_empleado integer
+        constraint id_eccs_empleado_fkey
+            references eccs_empleado,
+    id_eccs_sucursal integer
+        constraint id_eccs_sucursal_fkey
+            references eccs_sucursal,
+    fraccionamiento  varchar,
+    referencia       varchar,
+    entrecalles      varchar
+);
 
 -- auto-generated definition
 -- auto-generated definition

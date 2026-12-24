@@ -20,6 +20,9 @@ Una linea con cantidad N descuenta `floor(N / 2) x valor_unitario`.
 Solo aplica si el tamano de la linea tiene `is_aplica_precio_aplica_2_x_1 = true`
 (45 Mediana, 46 Grande, 47 ExtraGrande, 48 Familiar). En otros productos el descuento queda en 0.
 
+Tampoco aplica si el tipo de pedido de la venta tiene `eccs_tipo_pedido.is_aplica_2_x_1 = false`
+(Uber, Didi y app movil). Lo revisa `fn_tipo_pedido_aplica_2_x_1` al inicio de `validar` y de `por_cantidad_aplicar`.
+
 Convivencia con el 2 x 1 por pareja:
 - Lineas con cantidad 1: se emparejan entre si (`validar` / `aplicar` / `revertir`, con `id_pareja_2_x_1`).
 - Lineas con cantidad 2 o mas: se descuentan a si mismas (`por_cantidad`), sin pareja.

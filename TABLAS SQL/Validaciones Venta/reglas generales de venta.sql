@@ -49,6 +49,11 @@ declare
     _aplica_2_x_1 boolean;
     _id_pareja    bigint;
 begin
+    -- 0. El tipo de pedido de la venta debe permitir el 2 x 1 (Uber, Didi y app movil no)
+    if not "pos".fn_tipo_pedido_aplica_2_x_1(_id_venta) then
+        return null;
+    end if;
+
     -- 1. Tamano del precio (45 Mediana, 46 Grande, ...)
     _id_tamano := "pos".fn_resolver_tamano_precio(_id_precio, _id_sucursal);
 
@@ -361,13 +366,15 @@ declare
     _id_pareja      bigint;
     _id_tamano      integer;
     _aplica_2_x_1   boolean;
+    _id_venta       integer;
 begin
     -- 1. Datos de la linea
     select public.eccs_comprobante_venta_info.cantidad,
            public.eccs_comprobante_venta_info.valor_unitario,
            public.eccs_comprobante_venta_info.id_eccs_producto_servicio_precios,
-           public.eccs_comprobante_venta_info.id_pareja_2_x_1
-    into _cantidad, _valor_unitario, _id_precio, _id_pareja
+           public.eccs_comprobante_venta_info.id_pareja_2_x_1,
+           public.eccs_comprobante_venta_info.id_eccs_comprobante_venta
+    into _cantidad, _valor_unitario, _id_precio, _id_pareja, _id_venta
     from public.eccs_comprobante_venta_info
     where public.eccs_comprobante_venta_info.id = _id_venta_info
       and public.eccs_comprobante_venta_info.activo is true;
@@ -383,6 +390,11 @@ begin
 
     -- 3. Con menos de 2 unidades no hay nada que descontar
     if _cantidad < 2 then
+        return false;
+    end if;
+
+    -- 3b. El tipo de pedido de la venta debe permitir el 2 x 1 (Uber, Didi y app movil no)
+    if not "pos".fn_tipo_pedido_aplica_2_x_1(_id_venta) then
         return false;
     end if;
 
@@ -452,6 +464,102 @@ begin
     return json_build_object(
         'promocion_2_x_1', _aplico_2_x_1,
         'descuento', _descuento
+    );
+end;
+$$;
+
+-------------------------------------------------------------------------------
+-- HELPER: fn_tipo_pedido_aplica_2_x_1
+-- Indica si el tipo de pedido de la venta permite el 2 x 1 (eccs_tipo_pedido.is_aplica_2_x_1).
+-- Uber, Didi y la app movil (is_plataforma = true) no llevan 2 x 1.
+-- Devuelve FALSE si la venta no existe.
+-- Lo llaman las reglas del 2 x 1 (por pareja y por cantidad) antes de hacer cualquier cosa.
+-------------------------------------------------------------------------------
+create or replace function "pos".fn_tipo_pedido_aplica_2_x_1(
+    _id_venta integer
+) returns boolean
+    language sql
+    stable
+as
+$$
+    select coalesce(
+        (select public.eccs_tipo_pedido.is_aplica_2_x_1
+         from public.eccs_comprobante_venta
+         inner join public.eccs_tipo_pedido
+             on public.eccs_tipo_pedido.id = public.eccs_comprobante_venta.id_eccs_tipo_pedido
+         where public.eccs_comprobante_venta.id = _id_venta),
+        false
+    );
+$$;
+
+-------------------------------------------------------------------------------
+-- RECALCULAR TODAS LAS VALIDACIONES DE UNA VENTA
+-- Se usa cuando cambia algo que afecta a toda la venta (por ejemplo el tipo de venta o los precios).
+--   1. Limpia el 2 x 1 de todas las lineas de la venta (marcas, parejas y descuento).
+--   2. Vuelve a evaluar cada linea activa en orden de id, como si se hubieran agregado una por una:
+--        cantidad 1  -> fn_aplicar_validaciones_venta_info (empareja)
+--        cantidad 2+ -> fn_aplicar_validaciones_cantidad_venta_info (descuento por cantidad)
+-- No tiene bloque EXCEPTION: si algo falla, el error sube al llamador para que haga rollback de todo.
+-------------------------------------------------------------------------------
+create or replace function "pos".fn_recalcular_validaciones_venta(
+    _id_sucursal integer,
+    _id_venta    integer
+) returns json
+    language plpgsql
+as
+$$
+declare
+    _linea            record;
+    _evaluadas        integer := 0;
+    _con_2_x_1        integer := 0;
+begin
+    -- Un solo proceso a la vez por venta
+    perform pg_advisory_xact_lock(1001, _id_venta);
+
+    -- 1. Limpiar el 2 x 1 de toda la venta
+    update public.eccs_comprobante_venta_info
+    set is_prmocion_2_x_1 = false,
+        id_pareja_2_x_1 = null,
+        descuento = 0
+    where public.eccs_comprobante_venta_info.id_eccs_comprobante_venta = _id_venta
+      and (public.eccs_comprobante_venta_info.is_prmocion_2_x_1 is true
+           or public.eccs_comprobante_venta_info.id_pareja_2_x_1 is not null);
+
+    -- 2. Volver a evaluar cada linea activa en orden de id
+    for _linea in
+        select public.eccs_comprobante_venta_info.id,
+               public.eccs_comprobante_venta_info.cantidad,
+               public.eccs_comprobante_venta_info.id_eccs_producto_servicio_precios
+        from public.eccs_comprobante_venta_info
+        where public.eccs_comprobante_venta_info.id_eccs_comprobante_venta = _id_venta
+          and public.eccs_comprobante_venta_info.activo is true
+          and public.eccs_comprobante_venta_info.id_eccs_estatus = 1
+        order by public.eccs_comprobante_venta_info.id
+    loop
+        _evaluadas := _evaluadas + 1;
+
+        if _linea.cantidad = 1 then
+            perform "pos".fn_aplicar_validaciones_venta_info(
+                _id_sucursal, _id_venta, _linea.id::integer, _linea.id_eccs_producto_servicio_precios
+            );
+        else
+            perform "pos".fn_aplicar_validaciones_cantidad_venta_info(
+                _id_sucursal, _id_venta, _linea.id::integer
+            );
+        end if;
+    end loop;
+
+    -- 3. Cuantas lineas quedaron con 2 x 1
+    select count(*)
+    into _con_2_x_1
+    from public.eccs_comprobante_venta_info
+    where public.eccs_comprobante_venta_info.id_eccs_comprobante_venta = _id_venta
+      and public.eccs_comprobante_venta_info.activo is true
+      and public.eccs_comprobante_venta_info.is_prmocion_2_x_1 is true;
+
+    return json_build_object(
+        'lineas_evaluadas', _evaluadas,
+        'lineas_con_2_x_1', _con_2_x_1
     );
 end;
 $$;
