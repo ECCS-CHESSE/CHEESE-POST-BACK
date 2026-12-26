@@ -26,5 +26,10 @@ public class TicketController {
     public ResponseEntity<ResponseDto<Object>> factura(@Valid @RequestBody TicketpdfRequestDto request) {
         return ResponseEntity.ok(ticketService.TicketPdf(request));
     }
- 
+
+    @PostMapping("/cocina")
+    public ResponseEntity<ResponseDto<Object>> cocina(@Valid @RequestBody TicketpdfRequestDto request) {
+        return ResponseEntity.ok(ticketService.TicketCocinaPdf(request));
+    }
+
 }

@@ -10,6 +10,7 @@ import eccs.com.modules.jrxml.ticket.query.TicketQuery;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 public class TicketServiceImpl implements TicketService {
 
     private static final String TITULO = "ECCS - PDF - Ticket";
+    private static final String TITULO_COCINA = "ECCS - PDF - Ticket Cocina";
 
     private final TicketQuery ticketQuery;
     private final ObjectMapper objectMapper;
@@ -25,10 +27,20 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     public ResponseDto<Object> TicketPdf(TicketpdfRequestDto request) {
+        return generarPdf(TITULO, "ticket", ticketQuery::getPdf, request);
+    }
+
+    @Override
+    public ResponseDto<Object> TicketCocinaPdf(TicketpdfRequestDto request) {
+        return generarPdf(TITULO_COCINA, "ticket de cocina", ticketQuery::getPdfCocina, request);
+    }
+
+    private ResponseDto<Object> generarPdf(String titulo, String nombre, Supplier<String> jrxmlProvider,
+            TicketpdfRequestDto request) {
         ResponseDto<Object> response = new ResponseDto<>();
-        response.setTitulo(TITULO);
+        response.setTitulo(titulo);
         try {
-            String resultado = ticketQuery.getPdf();
+            String resultado = jrxmlProvider.get();
             if (resultado == null || resultado.isBlank()) {
                 throw new IllegalStateException("La funcion de pdf no devolvio una respuesta");
             }
@@ -36,14 +48,14 @@ public class TicketServiceImpl implements TicketService {
             JsonNode datos = objectMapper.readTree(resultado);
             if (!datos.path("success").asBoolean(false)) {
                 response.setSuccess(false);
-                response.setMensaje(datos.path("mensaje").asText("No se encontro el ticket"));
+                response.setMensaje(datos.path("mensaje").asText("No se encontro el " + nombre));
                 response.setResponse(null);
                 return response;
             }
 
             String jrxml = datos.path("pdf").asText("");
             if (jrxml.isBlank()) {
-                throw new IllegalStateException("El ticket no tiene JRXML");
+                throw new IllegalStateException("El " + nombre + " no tiene JRXML");
             }
 
             Map<String, Object> parameters = new HashMap<>();
