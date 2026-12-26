@@ -5,7 +5,7 @@
 --   1. facturacion.fn_create_eccs_cliente   crear o actualizar el cliente de la factura y ligarlo a la venta
 --                                           [listo, probado]
 --   2. facturacion.fn_get_factura_40        informacion del CFDI 4.0 (descuento 2 x 1 prorrateado en la pareja)
---                                           [listo, falta probar]
+--                                           [listo, probado: timbro la venta 984]
 --
 -- Las funciones se registran aqui tal como estan instaladas en la base, con el cambio que se les haga.
 --======================================================================================================================
