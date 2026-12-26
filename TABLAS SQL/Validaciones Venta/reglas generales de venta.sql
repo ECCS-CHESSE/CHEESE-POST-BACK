@@ -117,6 +117,7 @@ $$;
 -- VALIDACION 01 - 2 x 1 : APLICAR
 -- Forma la pareja entre _id_venta_info (linea nueva) y _id_pareja (la que devolvio validar).
 -- Las dos lineas quedan con is_prmocion_2_x_1 = true e id_pareja_2_x_1 cruzado.
+-- Las lineas de especialidad (fn_precios_especialidad) suben de su precio de 1 sola a su precio 2 x 1.
 -- La mas barata recibe descuento = valor_unitario; en empate se descuenta la de menor id.
 -- No toca is_promocion (ese booleano es para promociones de producto).
 -- Devuelve TRUE si formo la pareja; si alguna de las dos lineas ya no esta disponible
@@ -135,6 +136,19 @@ declare
     _id_gratis    bigint;
     _filas        integer;
 begin
+    -- 0. Las lineas de especialidad pasan de su precio de 1 sola a su precio 2 x 1
+    --    (las que no manejan precio de 1 sola, como la pizza armada, conservan su precio)
+    update public.eccs_comprobante_venta_info
+    set valor_unitario = (
+            select precio_2_x_1
+            from "pos".fn_precios_especialidad(public.eccs_comprobante_venta_info.id_eccs_producto_servicio_precios)
+        )
+    where public.eccs_comprobante_venta_info.id in (_id_venta_info, _id_pareja)
+      and exists (
+            select 1
+            from "pos".fn_precios_especialidad(public.eccs_comprobante_venta_info.id_eccs_producto_servicio_precios)
+        );
+
     -- 1. Valores de las dos lineas
     select public.eccs_comprobante_venta_info.valor_unitario
     into _valor_nueva
@@ -190,6 +204,7 @@ $$;
 -- Deshace el 2 x 1 de _id_venta_info (cancelacion, eliminacion o cambio de cantidad).
 --   * Limpia la linea: is_prmocion_2_x_1 = false, id_pareja_2_x_1 = null, descuento = 0.
 --   * Si tenia pareja, limpia tambien a la pareja (queda libre, como una pizza nueva).
+--   * Las lineas de especialidad (fn_precios_especialidad) vuelven a su precio de 1 sola.
 -- Devuelve el id de la pareja que quedo libre, o NULL si no tenia pareja.
 -- NO vuelve a emparejar: eso lo hace el orquestador despues de dar de baja la linea,
 -- para que la linea cancelada no pueda emparejarse otra vez.
@@ -210,11 +225,17 @@ begin
     where public.eccs_comprobante_venta_info.id = _id_venta_info;
 
     -- 2. Limpiar la linea y su pareja en un solo UPDATE
-    --    (cubre tambien una linea con 2 x 1 propio y sin pareja, como cantidad 2)
+    --    (cubre tambien una linea con 2 x 1 propio y sin pareja, como cantidad 2).
+    --    Las lineas de especialidad vuelven a su precio de 1 sola; las demas conservan su precio.
     update public.eccs_comprobante_venta_info
     set is_prmocion_2_x_1 = false,
         id_pareja_2_x_1 = null,
-        descuento = 0
+        descuento = 0,
+        valor_unitario = coalesce(
+            (select precio_1_sola
+             from "pos".fn_precios_especialidad(public.eccs_comprobante_venta_info.id_eccs_producto_servicio_precios)),
+            public.eccs_comprobante_venta_info.valor_unitario
+        )
     where public.eccs_comprobante_venta_info.id in (_id_venta_info, coalesce(_id_pareja, _id_venta_info))
       and (public.eccs_comprobante_venta_info.is_prmocion_2_x_1 is true
            or public.eccs_comprobante_venta_info.id_pareja_2_x_1 is not null);
@@ -349,6 +370,8 @@ $$;
 -- VALIDACION 01 - 2 x 1 : APLICAR POR CANTIDAD
 -- Para una linea con cantidad 2 o mas: si su tamano tiene 2 x 1, la marca y le pone
 -- descuento = floor(cantidad / 2) x valor_unitario. La linea se descuenta a si misma (sin pareja).
+-- Lineas de especialidad (fn_precios_especialidad): valor_unitario pasa al precio 2 x 1 y la pizza que sobra
+-- en una cantidad impar paga su precio de 1 sola (cantidad 3 = un par + una sola).
 -- Devuelve TRUE si aplico el descuento; FALSE si la cantidad es menor a 2 o el tamano no tiene 2 x 1.
 -- No limpia marcas anteriores: el llamador debe revertir antes (fn_revertir_validaciones_venta_info).
 -------------------------------------------------------------------------------
@@ -367,6 +390,8 @@ declare
     _id_tamano      integer;
     _aplica_2_x_1   boolean;
     _id_venta       integer;
+    _precio_1_sola  numeric;
+    _precio_2_x_1   numeric;
 begin
     -- 1. Datos de la linea
     select public.eccs_comprobante_venta_info.cantidad,
@@ -416,7 +441,25 @@ begin
         return false;
     end if;
 
-    -- 5. Marcar la linea y poner su descuento
+    -- 5. Lineas de especialidad (fila con precio de 1 sola): cada par paga una vez el precio 2 x 1 y la
+    --    pizza que sobra (cantidad impar) paga su precio de 1 sola.
+    --    valor_unitario = precio 2 x 1; descuento = cantidad x precio 2 x 1 - lo que se paga.
+    select precio_1_sola, precio_2_x_1
+    into _precio_1_sola, _precio_2_x_1
+    from "pos".fn_precios_especialidad(_id_precio);
+
+    if found then
+        update public.eccs_comprobante_venta_info
+        set is_prmocion_2_x_1 = true,
+            valor_unitario = _precio_2_x_1,
+            descuento = _cantidad * _precio_2_x_1
+                        - ((_cantidad / 2) * _precio_2_x_1 + (_cantidad % 2) * _precio_1_sola)
+        where public.eccs_comprobante_venta_info.id = _id_venta_info;
+
+        return true;
+    end if;
+
+    -- 5b. Otras lineas (sin precio de 1 sola): descuento = floor(cantidad / 2) x valor_unitario
     update public.eccs_comprobante_venta_info
     set is_prmocion_2_x_1 = true,
         descuento = "pos".fn_regla_01_2_x_1_descuento_por_cantidad(_cantidad, _valor_unitario)
@@ -516,11 +559,17 @@ begin
     -- Un solo proceso a la vez por venta
     perform pg_advisory_xact_lock(1001, _id_venta);
 
-    -- 1. Limpiar el 2 x 1 de toda la venta
+    -- 1. Limpiar el 2 x 1 de toda la venta. Las lineas de especialidad que lo tenian vuelven a su
+    --    precio de 1 sola (el 2 x 1 se lo vuelve a subir al emparejarlas o por cantidad).
     update public.eccs_comprobante_venta_info
     set is_prmocion_2_x_1 = false,
         id_pareja_2_x_1 = null,
-        descuento = 0
+        descuento = 0,
+        valor_unitario = coalesce(
+            (select precio_1_sola
+             from "pos".fn_precios_especialidad(public.eccs_comprobante_venta_info.id_eccs_producto_servicio_precios)),
+            public.eccs_comprobante_venta_info.valor_unitario
+        )
     where public.eccs_comprobante_venta_info.id_eccs_comprobante_venta = _id_venta
       and (public.eccs_comprobante_venta_info.is_prmocion_2_x_1 is true
            or public.eccs_comprobante_venta_info.id_pareja_2_x_1 is not null);
@@ -562,4 +611,31 @@ begin
         'lineas_con_2_x_1', _con_2_x_1
     );
 end;
+$$;
+
+-------------------------------------------------------------------------------
+-- HELPER: fn_precios_especialidad
+-- Precios de una fila de precio de ESPECIALIDAD (eccs_producto_servicio_precios):
+--   precio_1_sola -> precio_1_sola_selector: lo que cuesta la pizza cuando se vende sola (precio del tamano)
+--   precio_2_x_1  -> precio:                 lo que cuesta cada pizza cuando entra al 2 x 1
+-- Devuelve CERO filas si la fila no maneja precio de 1 sola (precio_1_sola_selector en 0 o nulo), por ejemplo
+-- las filas de tamano o las lineas de pizza armada. Esas lineas no cambian de precio con el 2 x 1.
+-------------------------------------------------------------------------------
+create or replace function "pos".fn_precios_especialidad(
+    _id_precio integer
+) returns table (
+    precio_1_sola numeric,
+    precio_2_x_1  numeric
+)
+    language sql
+    stable
+as
+$$
+    select public.eccs_producto_servicio_precios.precio_1_sola_selector,
+           public.eccs_producto_servicio_precios.precio
+    from public.eccs_producto_servicio_precios
+    where public.eccs_producto_servicio_precios.id = _id_precio
+      and public.eccs_producto_servicio_precios.activo is true
+      and coalesce(public.eccs_producto_servicio_precios.precio_1_sola_selector, 0) > 0
+      and coalesce(public.eccs_producto_servicio_precios.precio, 0) > 0;
 $$;

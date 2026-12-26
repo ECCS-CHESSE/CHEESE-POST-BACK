@@ -165,3 +165,28 @@ La regla 03 se suma despues.
 | `fn_recalcular_validaciones_venta(sucursal, venta)` | Limpia el 2 x 1 de toda la venta y la vuelve a evaluar linea por linea. Lo usa el cambio de tipo de venta. | probado |
 
 Las funciones del carrito (eliminar, +, -, cambio de tipo de venta) estan en `carrito funciones/carrito_funciones.sql`.
+
+## 9. Precio de 1 sola y precio 2 x 1 (lineas de especialidad)
+
+En `eccs_producto_servicio_precios`, cada fila de especialidad tiene dos precios:
+- `precio_1_sola_selector`: lo que cuesta la pizza sola (igual al precio del tamano, por ejemplo Mediana 225).
+- `precio`: lo que cuesta cada pizza cuando entra al 2 x 1 (por ejemplo Mediana BBQ Chicken 355).
+
+`fn_precios_especialidad(_id_precio)` devuelve los dos precios, o ninguna fila si la fila no maneja precio de 1 sola
+(tamanos, pizza armada, refrescos). Esas lineas no cambian de precio con el 2 x 1.
+
+| Situacion de la linea | valor_unitario | descuento |
+|---|---|---|
+| Sola (cantidad 1, sin pareja) | `precio_1_sola_selector` | 0 |
+| Emparejada con otra pizza del mismo tamano | `precio` (2 x 1) en las dos | la mas barata = su valor_unitario |
+| Cantidad N de 2 o mas | `precio` (2 x 1) | N x precio - (N/2 x precio + (N mod 2) x precio_1_sola) |
+| Venta de plataforma (Uber, Didi, app) | sin 2 x 1; queda en precio de 1 sola | 0 |
+
+Quien cambia el precio:
+- `fn_regla_01_2_x_1_aplicar`: sube las dos lineas al precio 2 x 1 al emparejarlas.
+- `fn_regla_01_2_x_1_revertir`: baja las lineas al precio de 1 sola al deshacer el 2 x 1.
+- `fn_regla_01_2_x_1_por_cantidad_aplicar`: precio 2 x 1 y descuento por cantidad (cantidad 3 = un par + una sola).
+- `fn_recalcular_validaciones_venta`: al limpiar, devuelve las lineas marcadas a su precio de 1 sola y re-evalua.
+- `fn_update_tipo_venta`: ya no reprecia las lineas de especialidad con precio de 1 sola ni las armadas.
+
+Pendiente: definir si en plataforma la pizza debe cobrar `precio_plataforma` (hoy queda en precio de 1 sola).

@@ -12,6 +12,7 @@
 --   3. pos.fn_carrito_disminuir_cantidad                  boton -            [listo, falta probar]
 --   4. pos.fn_carrito_cambiar_cantidad                    + y - (backend)    [listo, probado]
 --   5. pos.fn_update_tipo_venta                           cambio tipo venta  [listo, probado]
+--   6. pos.fn_get_data_comprobante_ventas_info            detalle / etiqueta 2x1  [listo, falta probar]
 --   (reemplazan a controlventas.fn_item_aumenta; ver arquitectura.md)
 --
 -- Las funciones se van agregando una por una, abajo de la anterior.
@@ -504,6 +505,12 @@ BEGIN
           -- Las pizzas armadas conservan su precio (mitad mas cara + extras, ya calculado al armarlas):
           -- esta formula (tamano + suma del detalle) las inflaba al sumar las dos mitades.
           AND eccs_comprobante_venta_info.is_armado_pizza IS NOT TRUE
+          -- Las lineas de especialidad con precio de 1 sola tampoco se reprecian aqui: su precio (1 sola o 2 x 1)
+          -- lo maneja fn_recalcular_validaciones_venta (paso 5b).
+          AND NOT EXISTS (
+              SELECT 1
+              FROM "pos".fn_precios_especialidad(eccs_comprobante_venta_info.id_eccs_producto_servicio_precios)
+          )
     )
 
     ------------------------------------------------------------------------
@@ -553,3 +560,95 @@ EXCEPTION
 
 END;
 $function$;
+
+
+--======================================================================================================================
+-- 6. CARRITO: detalle de la venta (lo que dibuja el carrito en preventa)
+-- pos.fn_get_data_comprobante_ventas_info
+-- Cambio: is_2_x_1_label = true SOLO en la linea que lleva el beneficio del 2 x 1 (la gratis de la pareja o la
+-- linea con cantidad 2 o mas): is_prmocion_2_x_1 y descuento mayor a 0. El front muestra la etiqueta "2x1".
+--======================================================================================================================
+create or replace function  "pos".fn_get_data_comprobante_ventas_info(
+    _id_sucursal integer,
+    _id integer
+) returns json
+    language plpgsql
+as
+$$
+declare
+	data            json;
+	hiddencolumns   text[];
+begin
+
+    if _id_sucursal is null then
+        raise exception 'No Existe la sucursal. %', _id_sucursal;
+    end if;
+
+     if _id < 0 then
+        raise exception 'No existe la venta. %', _id;
+    end if;
+
+    hiddencolumns := array[
+        'id'
+    ];
+
+    --==================================================================================================================
+    -- elizandro: fecha: 27/05/2026
+    -- observacion: devuelve las ventas de cortes abiertos
+    --==================================================================================================================
+     data := (
+        select json_agg(row_to_json(datos))
+        from (
+            select
+                eccs_comprobante_venta_info.id,
+                eccs_comprobante_venta_info.is_especialidad,
+                eccs_comprobante_venta_info.is_prmocion_2_x_1,
+                -- etiqueta 2x1 solo en la linea que lleva el beneficio (la gratis de la pareja o cantidad 2 o mas)
+                (eccs_comprobante_venta_info.is_prmocion_2_x_1 is true
+                 and coalesce(eccs_comprobante_venta_info.descuento, 0) > 0) as is_2_x_1_label,
+                coalesce(eccs_producto_servicio.id_eccs_clasificacion, 0 ) as id_eccs_clasificacion,
+                eccs_comprobante_venta_info.producto_descripcion as productos,
+                eccs_comprobante_venta_info.cantidad,
+                eccs_comprobante_venta_info.tamano,
+                --======================================================================================================
+                -- ajuste promociones (2x1): precio_unitario ya trae el descuento prorrateado,
+                -- asi el front (precio_unitario * cantidad) muestra el importe real de la linea.
+                --======================================================================================================
+                round(
+                    ( (eccs_comprobante_venta_info.cantidad * eccs_comprobante_venta_info.valor_unitario)
+                      - coalesce(eccs_comprobante_venta_info.descuento, 0) )
+                    / nullif(eccs_comprobante_venta_info.cantidad, 0)
+                , 4) as precio_unitario,
+                (eccs_comprobante_venta_info.cantidad * eccs_comprobante_venta_info.valor_unitario)
+                    - coalesce(eccs_comprobante_venta_info.descuento, 0) as subtotal
+            from eccs_comprobante_venta_info
+                 left join public.eccs_producto_servicio on eccs_producto_servicio.id = eccs_comprobante_venta_info.id_eccs_producto_servicio
+            WHERE
+                eccs_comprobante_venta_info.activo is true
+                and eccs_comprobante_venta_info.id_eccs_comprobante_venta  = _id
+            order by eccs_comprobante_venta_info.id desc
+        ) datos
+    );
+
+    if data is null then
+        raise exception 'la venta no pertenece a esta sucursal. %', _id;
+    end if;
+
+    --==================================================================================================================
+	-- Creamos la configuracion del Componente que se devolvera
+	--==================================================================================================================
+    return json_build_object
+ 	(
+        'success',  true,
+        'mensaje',  'informacion de la venta',
+ 	    'data',     data
+    );
+exception
+    when others then
+        return json_build_object(
+            'success', false,
+            'mensaje', sqlerrm,
+            'data', null
+        );
+end;
+$$;
